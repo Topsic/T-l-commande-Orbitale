@@ -7,6 +7,30 @@ projet respecte le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-17
+
+### Added
+- **Reconnexion en un geste** : le dernier PC utilisé ouvre l'accueil, avec
+  un bouton « Reconnecter » ; le PC touché montre qu'il se connecte (#53).
+- **Premier lancement guidé** : sans PC connu, l'accueil explique les trois
+  étapes (installer l'appli sur le PC, même Wi-Fi, scanner le code) (#53).
+- **Guide des gestes** : la première fois, le pavé présente ses quatre
+  gestes ; « Compris » le ferme, et les réglages permettent de le revoir
+  (#54).
+- **Barre des modes sous le pouce** : Souris, Clavier et Manette sont en
+  bas de l'écran de la télécommande, et non plus dans la barre du haut
+  (#52).
+
+### Changed
+- **Finition Orbite** (#51) : polices embarquées (Onest pour le texte,
+  Unbounded pour les titres) sur le téléphone et sur le PC, ciel étoilé
+  discret sous le pavé, sur l'accueil et dans la fenêtre PC, point de
+  contact en forme d'orbite, code QR posé dans son orbite.
+- Le nom du PC s'affiche en entier dans la barre du haut (#52).
+- Une fois un PC connu, « Scanner le QR code » passe au second plan derrière
+  « Reconnecter ».
+- Le texte d'aide affiché sur le pavé est remplacé par le guide des gestes.
+
 ## [3.0.0] - 2026-12-17
 
 ### Added
@@ -108,7 +132,8 @@ Première version : le téléphone devient souris et clavier du PC, sur le même
 - Une touche dont l'injection échoue ne laisse plus Ctrl, Alt, Maj ou Win
   enfoncé (#24).
 
-[Unreleased]: https://github.com/Topsic/T-l-commande-Orbitale/compare/v3.0.0...HEAD
+[Unreleased]: https://github.com/Topsic/T-l-commande-Orbitale/compare/v4.0.0...HEAD
+[4.0.0]: https://github.com/Topsic/T-l-commande-Orbitale/compare/v3.0.0...v4.0.0
 [3.0.0]: https://github.com/Topsic/T-l-commande-Orbitale/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/Topsic/T-l-commande-Orbitale/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/Topsic/T-l-commande-Orbitale/compare/v1.0.0...v1.1.0
