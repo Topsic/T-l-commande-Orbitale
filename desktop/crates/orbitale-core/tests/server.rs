@@ -331,3 +331,52 @@ async fn wrong_fingerprint_is_refused_by_client() {
     let bad = "f".repeat(64);
     assert!(connect_pinned(h.addr(), &bad).await.is_err());
 }
+
+#[tokio::test]
+async fn revoked_device_is_kicked_and_cannot_hello() {
+    let mut h = Harness::new().await;
+    let key = h.pre_paired_key("a");
+    let hello = json!({"t": "hello", "deviceId": "a", "deviceKey": key, "proto": 1});
+    let mut ws = h.connect().await;
+    send(&mut ws, hello.clone()).await;
+    assert_eq!(recv(&mut ws).await.unwrap(), json!({"t": "welcome"}));
+    assert_eq!(h.handle.connected_device().as_deref(), Some("a"));
+
+    assert!(h.pairing.lock().unwrap().revoke("a"));
+    assert!(h.handle.kick("a"));
+    assert_eq!(recv(&mut ws).await, None, "session is closed");
+
+    let mut disconnected = false;
+    for _ in 0..4 {
+        if let ServerEvent::Disconnected { device_id } = h.next_event().await {
+            assert_eq!(device_id, "a");
+            disconnected = true;
+            break;
+        }
+    }
+    assert!(disconnected);
+    assert_eq!(h.handle.connected_device(), None);
+
+    let mut again = h.connect().await;
+    send(&mut again, hello).await;
+    assert_eq!(
+        recv(&mut again).await.unwrap(),
+        json!({"t": "error", "code": "revoked"})
+    );
+}
+
+#[tokio::test]
+async fn kick_of_another_device_does_nothing() {
+    let h = Harness::new().await;
+    let key = h.pre_paired_key("a");
+    let mut ws = h.connect().await;
+    send(
+        &mut ws,
+        json!({"t": "hello", "deviceId": "a", "deviceKey": key, "proto": 1}),
+    )
+    .await;
+    recv(&mut ws).await.unwrap();
+    assert!(!h.handle.kick("b"));
+    send(&mut ws, json!({"t": "ping"})).await;
+    assert_eq!(recv(&mut ws).await.unwrap(), json!({"t": "pong"}));
+}

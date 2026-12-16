@@ -11,6 +11,14 @@ interface PairingView {
   pcName: string;
 }
 
+interface DeviceView {
+  id: string;
+  name: string;
+  pairedAt: number;
+  lastSeen: number | null;
+  connected: boolean;
+}
+
 interface DevicePayload {
   deviceId: string;
   name: string | null;
@@ -28,6 +36,48 @@ const address = $<HTMLElement>("#address");
 const countdown = $<HTMLElement>("#countdown");
 const status = $<HTMLElement>("#status");
 const refreshButton = $<HTMLButtonElement>("#refresh");
+const deviceList = $<HTMLUListElement>("#devices");
+const noDevices = $<HTMLElement>("#no-devices");
+
+const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
+
+function renderDevices(devices: DeviceView[]): void {
+  noDevices.hidden = devices.length > 0;
+  deviceList.replaceChildren(
+    ...devices.map((d) => {
+      const item = document.createElement("li");
+      const info = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = d.name; // textContent : le nom vient du téléphone.
+      const meta = document.createElement("span");
+      meta.className = "muted";
+      meta.textContent = d.connected
+        ? "Connecté"
+        : `Appairé le ${dateFormat.format(new Date(d.pairedAt * 1000))}`;
+      if (d.connected) meta.classList.add("online");
+      info.append(name, meta);
+      const revoke = document.createElement("button");
+      revoke.type = "button";
+      revoke.className = "danger";
+      revoke.textContent = "Révoquer";
+      revoke.addEventListener("click", () => {
+        if (!confirm(`Révoquer « ${d.name} » ? Il devra scanner un nouveau code.`)) return;
+        void invoke<boolean>("revoke_device", { id: d.id }).then(loadDevices);
+      });
+      item.append(info, revoke);
+      return item;
+    }),
+  );
+}
+
+async function loadDevices(): Promise<void> {
+  try {
+    renderDevices(await invoke<DeviceView[]>("list_devices"));
+  } catch (err) {
+    noDevices.hidden = false;
+    noDevices.textContent = `Liste indisponible : ${String(err)}`;
+  }
+}
 
 let expiresAt = 0;
 let loading = false;
@@ -62,7 +112,10 @@ function tick(): void {
   const min = Math.floor(left / 60);
   const sec = String(left % 60).padStart(2, "0");
   countdown.textContent = `Code valable encore ${min}:${sec}`;
-  if (left === 0 && expiresAt > 0) void load("get_pairing");
+  if (left === 0 && expiresAt > 0) void listen("devices-changed", () => void loadDevices());
+
+void load("get_pairing");
+void loadDevices();
 }
 
 refreshButton.addEventListener("click", () => void load("refresh_pairing"));
@@ -78,4 +131,7 @@ void listen<DevicePayload>("device-disconnected", () => {
   status.classList.remove("online");
 });
 
+void listen("devices-changed", () => void loadDevices());
+
 void load("get_pairing");
+void loadDevices();

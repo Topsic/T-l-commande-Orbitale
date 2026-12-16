@@ -50,3 +50,43 @@ button {
 .card p { margin: 0; text-align: center; }
 .status { margin: 0; text-align: center; color: var(--muted); }
 .status.online { color: var(--accent); }
+
+.devices {
+  margin-top: 1.5rem;
+  text-align: left;
+}
+
+.devices h2 {
+  font-size: 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.device-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.device-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid rgba(124, 240, 255, 0.12);
+}
+
+.device-list li div {
+  display: flex;
+  flex-direction: column;
+}
+
+.device-list .online {
+  color: #7cf0ff;
+}
+
+button.danger {
+  background: transparent;
+  border: 1px solid #ff6b81;
+  color: #ff6b81;
+}

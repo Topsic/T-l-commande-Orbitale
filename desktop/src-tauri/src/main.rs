@@ -32,7 +32,9 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::get_pairing,
-            commands::refresh_pairing
+            commands::refresh_pairing,
+            commands::list_devices,
+            commands::revoke_device
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de Télécommande Orbitale");
@@ -43,6 +45,8 @@ fn relay(app: AppHandle, mut events: tokio::sync::mpsc::Receiver<ServerEvent>) {
     tauri::async_runtime::spawn(async move {
         while let Some(event) = events.recv().await {
             let name = |id: &str| app.state::<AppState>().device_name(id);
+            // La liste des appareils (appairé, connecté) change à chaque événement.
+            let _ = app.emit("devices-changed", ());
             let _ = match event {
                 ServerEvent::Paired { .. } => app.emit("pairing-changed", ()),
                 ServerEvent::Connected { device_id } => {
