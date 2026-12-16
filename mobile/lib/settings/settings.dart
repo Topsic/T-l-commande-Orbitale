@@ -19,7 +19,11 @@ class Settings {
     this.oneHand = false,
     this.leftHanded = false,
     this.shortcuts = defaultShortcuts,
+    this.padDeadzone = 0.1,
+    this.padRumble = true,
   });
+
+  static const maxPadDeadzone = 0.3;
 
   static const minSensitivity = 0.5;
   static const maxSensitivity = 3.0;
@@ -45,6 +49,12 @@ class Settings {
   /// Raccourcis affichés en mode une main, dans l'ordre.
   final List<ShortcutId> shortcuts;
 
+  /// Zone morte des sticks de la manette, de 0 à [maxPadDeadzone].
+  final double padDeadzone;
+
+  /// Le téléphone vibre quand un jeu fait vibrer la manette.
+  final bool padRumble;
+
   Settings copyWith({
     double? sensitivity,
     bool? naturalScroll,
@@ -57,6 +67,8 @@ class Settings {
     bool? oneHand,
     bool? leftHanded,
     List<ShortcutId>? shortcuts,
+    double? padDeadzone,
+    bool? padRumble,
   }) => Settings(
     sensitivity: sensitivity ?? this.sensitivity,
     naturalScroll: naturalScroll ?? this.naturalScroll,
@@ -67,6 +79,8 @@ class Settings {
     oneHand: oneHand ?? this.oneHand,
     leftHanded: leftHanded ?? this.leftHanded,
     shortcuts: shortcuts ?? this.shortcuts,
+    padDeadzone: padDeadzone ?? this.padDeadzone,
+    padRumble: padRumble ?? this.padRumble,
   );
 }
 
@@ -79,6 +93,8 @@ const _kAccent = 'settings.accent';
 const _kOneHand = 'settings.oneHand';
 const _kLeftHanded = 'settings.leftHanded';
 const _kShortcuts = 'settings.shortcuts';
+const _kPadDeadzone = 'settings.padDeadzone';
+const _kPadRumble = 'settings.padRumble';
 
 final settingsProvider = AsyncNotifierProvider<SettingsNotifier, Settings>(
   SettingsNotifier.new,
@@ -103,6 +119,11 @@ class SettingsNotifier extends AsyncNotifier<Settings> {
       oneHand: prefs.getBool(_kOneHand) ?? false,
       leftHanded: prefs.getBool(_kLeftHanded) ?? false,
       shortcuts: shortcutsFrom(prefs.getStringList(_kShortcuts)),
+      padDeadzone: (prefs.getDouble(_kPadDeadzone) ?? 0.1).clamp(
+        0.0,
+        Settings.maxPadDeadzone,
+      ),
+      padRumble: prefs.getBool(_kPadRumble) ?? true,
     );
   }
 
@@ -132,5 +153,7 @@ class SettingsNotifier extends AsyncNotifier<Settings> {
     await prefs.setStringList(_kShortcuts, [
       for (final id in next.shortcuts) id.name,
     ]);
+    await prefs.setDouble(_kPadDeadzone, next.padDeadzone);
+    await prefs.setBool(_kPadRumble, next.padRumble);
   }
 }

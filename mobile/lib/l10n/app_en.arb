@@ -114,5 +114,10 @@
   "leftStick": "Left stick",
   "rightStick": "Right stick",
   "padNoDriver": "The gamepad needs the ViGEmBus driver on the PC. The Orbitale window on the PC shows where to get it.",
-  "padFailed": "The PC could not plug in the gamepad. Go back, then open the gamepad again."
+  "padFailed": "The PC could not plug in the gamepad. Go back, then open the gamepad again.",
+  "sectionGamepad": "Gamepad",
+  "padDeadzone": "Stick dead zone",
+  "padDeadzoneHint": "Ignores small thumb movements at rest",
+  "padRumble": "Gamepad vibration",
+  "padRumbleHint": "The phone vibrates when the game rumbles the gamepad"
 }

@@ -4,10 +4,12 @@ library;
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../gamepad/pad_status.dart';
+import '../gamepad/rumble.dart';
 import '../protocol/messages.dart';
 import '../protocol/pairing_uri.dart';
 import '../storage/device_identity.dart';
@@ -303,8 +305,9 @@ class ConnectionController extends Notifier<ConnState> {
         unawaited(_fail(code));
       case PadStatusMsg(:final state):
         ref.read(padStatusProvider.notifier).report(state);
-      // Relayée à l'écran manette à l'étape « vibrations » de la v3.
-      case RumbleMsg() || PairedMsg() || WelcomeMsg() || ServerPong():
+      case RumbleMsg(:final l, :final r):
+        ref.read(rumbleProvider.notifier).report(math.max(l, r));
+      case PairedMsg() || WelcomeMsg() || ServerPong():
         break;
     }
   }

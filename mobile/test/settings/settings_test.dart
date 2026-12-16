@@ -149,4 +149,30 @@ void main() {
     addTearDown(second.dispose);
     expect((await second.read(settingsProvider.future)).shortcuts, isEmpty);
   });
+
+  test('gamepad settings default to a 10 % dead zone and rumble on', () async {
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    final s = await c.read(settingsProvider.future);
+    expect(s.padDeadzone, 0.1);
+    expect(s.padRumble, isTrue);
+  });
+
+  test('gamepad settings persist, and a stored dead zone is clamped', () async {
+    final first = ProviderContainer();
+    await first.read(settingsProvider.future);
+    await first
+        .read(settingsProvider.notifier)
+        .change((s) => s.copyWith(padDeadzone: 0.25, padRumble: false));
+    first.dispose();
+    final second = ProviderContainer();
+    addTearDown(second.dispose);
+    final s = await second.read(settingsProvider.future);
+    expect((s.padDeadzone, s.padRumble), (0.25, false));
+
+    SharedPreferences.setMockInitialValues({'settings.padDeadzone': 0.9});
+    final third = ProviderContainer();
+    addTearDown(third.dispose);
+    expect((await third.read(settingsProvider.future)).padDeadzone, 0.3);
+  });
 }

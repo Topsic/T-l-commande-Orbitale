@@ -461,5 +461,25 @@
   "padFailed": "Le PC n'a pas pu brancher la manette. Revenez en arrière puis rouvrez la manette.",
   "@padFailed": {
     "description": "Échec du branchement de la manette"
+  },
+  "sectionGamepad": "Manette",
+  "@sectionGamepad": {
+    "description": "Titre de section des réglages"
+  },
+  "padDeadzone": "Zone morte des sticks",
+  "@padDeadzone": {
+    "description": "Réglage de la manette"
+  },
+  "padDeadzoneHint": "Ignore les petits mouvements du pouce au repos",
+  "@padDeadzoneHint": {
+    "description": "Explication de la zone morte"
+  },
+  "padRumble": "Vibrations de la manette",
+  "@padRumble": {
+    "description": "Réglage de la manette"
+  },
+  "padRumbleHint": "Le téléphone vibre quand le jeu fait vibrer la manette",
+  "@padRumbleHint": {
+    "description": "Explication des vibrations"
   }
 }
