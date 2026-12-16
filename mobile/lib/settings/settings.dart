@@ -22,6 +22,7 @@ class Settings {
     this.padDeadzone = 0.1,
     this.padRumble = true,
     this.customShortcuts = const [],
+    this.gesturesSeen = false,
   });
 
   static const maxPadDeadzone = 0.3;
@@ -59,6 +60,9 @@ class Settings {
   /// Le téléphone vibre quand un jeu fait vibrer la manette.
   final bool padRumble;
 
+  /// Le guide des gestes du pavé a été lu (« Compris »).
+  final bool gesturesSeen;
+
   Settings copyWith({
     double? sensitivity,
     bool? naturalScroll,
@@ -74,6 +78,7 @@ class Settings {
     List<CustomShortcut>? customShortcuts,
     double? padDeadzone,
     bool? padRumble,
+    bool? gesturesSeen,
   }) => Settings(
     sensitivity: sensitivity ?? this.sensitivity,
     naturalScroll: naturalScroll ?? this.naturalScroll,
@@ -87,6 +92,7 @@ class Settings {
     customShortcuts: customShortcuts ?? this.customShortcuts,
     padDeadzone: padDeadzone ?? this.padDeadzone,
     padRumble: padRumble ?? this.padRumble,
+    gesturesSeen: gesturesSeen ?? this.gesturesSeen,
   );
 }
 
@@ -102,6 +108,7 @@ const _kShortcuts = 'settings.shortcuts';
 const _kPadDeadzone = 'settings.padDeadzone';
 const _kPadRumble = 'settings.padRumble';
 const _kCustomShortcuts = 'settings.customShortcuts';
+const _kGesturesSeen = 'settings.gesturesSeen';
 
 final settingsProvider = AsyncNotifierProvider<SettingsNotifier, Settings>(
   SettingsNotifier.new,
@@ -133,6 +140,7 @@ class SettingsNotifier extends AsyncNotifier<Settings> {
         Settings.maxPadDeadzone,
       ),
       padRumble: prefs.getBool(_kPadRumble) ?? true,
+      gesturesSeen: prefs.getBool(_kGesturesSeen) ?? false,
     );
   }
 
@@ -158,6 +166,7 @@ class SettingsNotifier extends AsyncNotifier<Settings> {
       await prefs.setInt(_kAccent, accent.toARGB32());
     }
     await prefs.setBool(_kOneHand, next.oneHand);
+    await prefs.setBool(_kGesturesSeen, next.gesturesSeen);
     await prefs.setBool(_kLeftHanded, next.leftHanded);
     await prefs.setStringList(_kShortcuts, [
       for (final s in next.shortcuts) s.prefKey,

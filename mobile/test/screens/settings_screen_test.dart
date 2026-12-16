@@ -129,4 +129,21 @@ void main() {
     expect(s.padRumble, isFalse);
     expect(find.textContaining(RegExp(r'^30\s%$')), findsOneWidget);
   });
+
+  testWidgets('the touchpad gestures can be shown again', (tester) async {
+    final c = await _pump(tester);
+    await c
+        .read(settingsProvider.notifier)
+        .change((s) => s.copyWith(gesturesSeen: true));
+    await tester.pumpAndSettle();
+    final replay = find.text('Revoir les gestes du pavé');
+    await tester.scrollUntilVisible(
+      replay,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(replay);
+    await tester.pumpAndSettle();
+    expect(c.read(settingsProvider).value!.gesturesSeen, isFalse);
+  });
 }

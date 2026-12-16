@@ -56,6 +56,13 @@ class SettingsScreen extends ConsumerWidget {
             value: s.haptics,
             onChanged: (v) => notifier.change((s) => s.copyWith(haptics: v)),
           ),
+          ListTile(
+            leading: const Icon(Icons.gesture),
+            title: Text(l10n.gesturesReplay),
+            enabled: s.gesturesSeen,
+            onTap: () =>
+                notifier.change((s) => s.copyWith(gesturesSeen: false)),
+          ),
           _Section(l10n.sectionOneHand),
           SwitchListTile(
             title: Text(l10n.oneHandMode),

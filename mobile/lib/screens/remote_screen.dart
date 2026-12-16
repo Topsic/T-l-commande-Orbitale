@@ -9,6 +9,8 @@ import '../l10n/gen/app_localizations.dart';
 import '../settings/settings.dart';
 import '../touchpad/one_hand_bar.dart';
 import '../touchpad/touchpad_view.dart';
+import 'gesture_guide.dart';
+import 'mode_dock.dart';
 
 /// Garde l'écran allumé (true) ou rend la main au système (false).
 final keepScreenOnProvider = Provider<void Function(bool)>(
@@ -82,20 +84,6 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
             : null,
         actions: [
           IconButton(
-            tooltip: l10n.gamepad,
-            icon: const Icon(Icons.sports_esports_outlined),
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const GamepadScreen()),
-            ),
-          ),
-          IconButton(
-            tooltip: l10n.keyboard,
-            isSelected: _keyboardOpen,
-            icon: const Icon(Icons.keyboard_outlined),
-            selectedIcon: const Icon(Icons.keyboard),
-            onPressed: () => setState(() => _keyboardOpen = !_keyboardOpen),
-          ),
-          IconButton(
             tooltip: l10n.settingsTitle,
             icon: const Icon(Icons.tune),
             onPressed: () => Navigator.of(context).pushNamed('/settings'),
@@ -112,18 +100,25 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
           children: [
             Expanded(
               child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  16,
-                  4,
-                  16,
-                  settings.oneHand ? 0 : 16,
-                ),
-                child: TouchpadView(
-                  send: ref.read(connectionProvider.notifier).send,
-                  sensitivity: settings.sensitivity,
-                  naturalScroll: settings.naturalScroll,
-                  haptics: settings.haptics,
-                  hint: l10n.touchpadHint,
+                padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    TouchpadView(
+                      send: ref.read(connectionProvider.notifier).send,
+                      sensitivity: settings.sensitivity,
+                      naturalScroll: settings.naturalScroll,
+                      haptics: settings.haptics,
+                    ),
+                    if (ref.watch(settingsProvider).hasValue &&
+                        !settings.gesturesSeen)
+                      GestureGuide(
+                        key: const Key('gesture-guide'),
+                        onDone: () => ref
+                            .read(settingsProvider.notifier)
+                            .change((s) => s.copyWith(gesturesSeen: true)),
+                      ),
+                  ],
                 ),
               ),
             ),
@@ -136,7 +131,19 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                 shortcuts: settings.shortcuts,
               ),
             if (_keyboardOpen)
-              KeyboardPanel(send: ref.read(connectionProvider.notifier).send),
+              KeyboardPanel(
+                key: const Key('keyboard-panel'),
+                send: ref.read(connectionProvider.notifier).send,
+              ),
+            ModeDock(
+              key: const Key('mode-dock'),
+              mode: _keyboardOpen ? RemoteMode.keyboard : RemoteMode.mouse,
+              onMode: (m) =>
+                  setState(() => _keyboardOpen = m == RemoteMode.keyboard),
+              onGamepad: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const GamepadScreen()),
+              ),
+            ),
           ],
         ),
       ),

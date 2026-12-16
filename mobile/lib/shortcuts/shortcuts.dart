@@ -288,10 +288,9 @@ List<CustomShortcut> customShortcutsFrom(String? raw) {
     return const [];
   }
   if (decoded is! List<Object?>) return const [];
-  return [
-    for (final e in decoded)
-      ?CustomShortcut.fromJson(e),
-  ].take(maxCustomShortcuts).toList();
+  return [for (final e in decoded) ?CustomShortcut.fromJson(e)]
+      .take(maxCustomShortcuts)
+      .toList();
 }
 
 String customShortcutsToJson(List<CustomShortcut> customs) =>

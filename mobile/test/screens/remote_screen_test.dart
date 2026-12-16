@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,7 +34,11 @@ Future<ScriptedController> pumpApp(
   ConnState initial, {
   Map<String, Object> prefs = const {},
 }) async {
-  SharedPreferences.setMockInitialValues(prefs);
+  // Le guide des gestes a déjà été vu, sauf si le test dit le contraire.
+  SharedPreferences.setMockInitialValues({
+    'settings.gesturesSeen': true,
+    ...prefs,
+  });
   final controller = ScriptedController(initial);
   final wakelock = <bool>[];
   await tester.pumpWidget(
@@ -50,7 +55,88 @@ Future<ScriptedController> pumpApp(
   return controller;
 }
 
+/// Bouton de la barre des modes, sous le pavé.
+Finder dockButton(String label) => find.descendant(
+  of: find.byKey(const Key('mode-dock')),
+  matching: find.text(label),
+);
+
 void main() {
+  testWidgets('the modes sit under the touchpad, within thumb reach', (
+    tester,
+  ) async {
+    final c = await pumpApp(tester, const Idle());
+    c.set(const Connected('BUREAU-SALON'));
+    await tester.pumpAndSettle();
+    for (final label in ['Souris', 'Clavier', 'Manette']) {
+      expect(dockButton(label), findsOneWidget);
+    }
+    expect(
+      tester.getTopLeft(find.byKey(const Key('mode-dock'))).dy,
+      greaterThanOrEqualTo(
+        tester.getBottomLeft(find.byKey(const Key('touchpad'))).dy,
+      ),
+    );
+    // Seuls les réglages et la déconnexion restent en haut : le nom tient.
+    expect(find.byTooltip('Clavier'), findsNothing);
+    expect(find.byTooltip('Manette'), findsNothing);
+    final name = tester.renderObject<RenderParagraph>(
+      find.text('BUREAU-SALON'),
+    );
+    expect(name.didExceedMaxLines, isFalse);
+  });
+
+  testWidgets('the first time, the touchpad shows its gestures', (
+    tester,
+  ) async {
+    final c = await pumpApp(
+      tester,
+      const Idle(),
+      prefs: {'settings.gesturesSeen': false},
+    );
+    c.set(const Connected('Bureau'));
+    await tester.pumpAndSettle();
+    final guide = find.byKey(const Key('gesture-guide'));
+    expect(guide, findsOneWidget);
+    expect(find.text('Les gestes du pavé'), findsOneWidget);
+    expect(find.text('Glisser un doigt : le curseur suit'), findsOneWidget);
+    expect(find.text('Toucher : clic gauche'), findsOneWidget);
+    expect(
+      find.text(
+        'Deux doigts : toucher pour le clic droit, glisser pour défiler',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Toucher deux fois et garder le doigt : glisser-déposer'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Compris'));
+    await tester.pumpAndSettle();
+    expect(guide, findsNothing);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('settings.gesturesSeen'), isTrue);
+  });
+
+  testWidgets('once seen, the gestures guide stays away', (tester) async {
+    final c = await pumpApp(tester, const Idle());
+    c.set(const Connected('Bureau'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('gesture-guide')), findsNothing);
+  });
+
+  testWidgets('Souris closes the keyboard', (tester) async {
+    final c = await pumpApp(tester, const Idle());
+    c.set(const Connected('Bureau'));
+    await tester.pumpAndSettle();
+    await tester.tap(dockButton('Clavier'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('keyboard-panel')), findsOneWidget);
+    await tester.tap(dockButton('Souris'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('keyboard-panel')), findsNothing);
+  });
+
   testWidgets('connecting opens the remote screen', (tester) async {
     final c = await pumpApp(tester, const Idle());
     c.set(const Connected('Bureau'));
@@ -139,7 +225,7 @@ void main() {
     final c = await pumpApp(tester, const Idle());
     c.set(const Connected('Bureau'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Clavier'));
+    await tester.tap(dockButton('Clavier'));
     await tester.pumpAndSettle();
     tester.testTextInput.enterText(' x');
     await tester.pump();
@@ -186,7 +272,7 @@ void main() {
     final c = await pumpApp(tester, const Idle());
     c.set(const Connected('Bureau'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Manette'));
+    await tester.tap(dockButton('Manette'));
     await tester.pumpAndSettle();
     expect(find.byType(GamepadScreen), findsOneWidget);
     await tester.tap(find.byTooltip('Retour'));
