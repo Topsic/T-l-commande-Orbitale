@@ -2177,11 +2177,14 @@ dependencies = [
 name = "orbitale-desktop"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "orbitale-core",
  "serde",
  "serde_json",
  "tauri",
  "tauri-build",
+ "tempfile",
+ "tokio",
 ]
 
 [[package]]

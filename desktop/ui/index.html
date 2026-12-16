@@ -12,9 +12,16 @@
         <h1>Télécommande Orbitale</h1>
         <p class="subtitle">Scannez le code avec l'app sur votre téléphone</p>
       </header>
-      <section id="pairing" class="card" aria-live="polite">
-        <p class="muted">Démarrage…</p>
+      <section id="pairing" class="card">
+        <div id="qr" class="qr" role="img" aria-label="QR code d'appairage">
+          <p class="muted">Démarrage…</p>
+        </div>
+        <p id="pc-name" class="pc-name"></p>
+        <p id="address" class="muted"></p>
+        <p id="countdown" class="muted" aria-live="polite"></p>
+        <button id="refresh" type="button">Nouveau code</button>
       </section>
+      <p id="status" class="status" aria-live="polite">Aucun téléphone connecté</p>
     </main>
     <script type="module" src="./src/main.ts"></script>
   </body>
