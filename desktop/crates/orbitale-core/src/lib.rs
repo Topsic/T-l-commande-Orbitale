@@ -1,5 +1,6 @@
 //! Logique de l'appli PC Télécommande Orbitale, indépendante de Tauri.
 
+pub mod pairing;
 pub mod protocol;
 
 /// Version de la bibliothèque (celle du workspace).
