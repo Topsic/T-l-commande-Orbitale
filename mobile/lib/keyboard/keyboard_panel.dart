@@ -130,7 +130,7 @@ class _KeyboardPanelState extends State<KeyboardPanel> {
                 modChip(Modifier.meta, 'Win'),
                 const SizedBox(width: 8),
                 keyButton('escape', l10n.keyEscape, Text(l10n.keyEscape)),
-                keyButton('tab', 'Tab', const Text('Tab')),
+                keyButton('tab', l10n.keyTab, Text(l10n.keyTab)),
                 keyButton(
                   'enter',
                   l10n.keyEnter,

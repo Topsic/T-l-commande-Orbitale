@@ -53,10 +53,19 @@ class SettingsScreen extends ConsumerWidget {
               ),
               items: [
                 DropdownMenuItem(value: '', child: Text(l10n.languageSystem)),
-                const DropdownMenuItem(value: 'fr', child: Text('Français')),
-                const DropdownMenuItem(value: 'en', child: Text('English')),
+                DropdownMenuItem(value: 'fr', child: Text(l10n.languageFrench)),
+                DropdownMenuItem(
+                  value: 'en',
+                  child: Text(l10n.languageEnglish),
+                ),
               ],
             ),
+          ),
+          const Divider(),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: Text(l10n.aboutTitle),
+            onTap: () => Navigator.of(context).pushNamed('/about'),
           ),
         ],
       ),
