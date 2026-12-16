@@ -51,7 +51,12 @@ Future<FixedController> pumpHome(
       child: OrbitaleApp(locale: locale),
     ),
   );
-  await tester.pumpAndSettle();
+  // Pendant une connexion, la barre de progression ne s'arrête jamais.
+  if (state is Connecting) {
+    await tester.pump(const Duration(milliseconds: 100));
+  } else {
+    await tester.pumpAndSettle();
+  }
   return controller;
 }
 
@@ -72,6 +77,22 @@ void main() {
     expect(controller.reconnected, ['a']);
   });
 
+  testWidgets('known pc shows when it was last used', (tester) async {
+    await pumpHome(tester, pcs: [pc('a', 'Bureau')]);
+    expect(find.text('Dernière connexion le 16 déc. 2026'), findsOneWidget);
+  });
+
+  testWidgets('known pcs cannot be tapped while connecting', (tester) async {
+    final controller = await pumpHome(
+      tester,
+      pcs: [pc('a', 'Bureau')],
+      state: const Connecting(),
+    );
+    await tester.tap(find.text('Bureau'), warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(controller.reconnected, isEmpty);
+  });
+
   testWidgets('swiping a known pc removes it', (tester) async {
     await pumpHome(tester, pcs: [pc('a', 'Bureau')]);
     await tester.drag(find.text('Bureau'), const Offset(-600, 0));
@@ -81,7 +102,8 @@ void main() {
 
   testWidgets('empty_state_shows_scan_hint', (tester) async {
     await pumpHome(tester);
-    expect(find.textContaining('Aucun PC'), findsOneWidget);
+    expect(find.text("Aucun PC pour l'instant"), findsOneWidget);
+    expect(find.textContaining('scannez le QR code'), findsOneWidget);
   });
 
   testWidgets('failed_state_shows_translated_error (fr)', (tester) async {

@@ -35,6 +35,9 @@ class _TouchpadViewState extends State<TouchpadView>
   late final Ticker _ticker = createTicker((_) => _flush());
   int _fingers = 0;
 
+  /// Position de chaque doigt posé, pour le retour visuel.
+  final Map<int, Offset> _touches = {};
+
   @override
   void initState() {
     super.initState();
@@ -88,39 +91,80 @@ class _TouchpadViewState extends State<TouchpadView>
       key: const Key('touchpad'),
       behavior: HitTestBehavior.opaque,
       onPointerDown: (e) {
+        setState(() => _touches[e.pointer] = e.localPosition);
         _fingers++;
         if (!_ticker.isActive) _ticker.start();
         _gestures.pointerDown(e.pointer, e.localPosition, e.timeStamp);
       },
-      onPointerMove: (e) =>
-          _gestures.pointerMove(e.pointer, e.localPosition, e.timeStamp),
+      onPointerMove: (e) {
+        setState(() => _touches[e.pointer] = e.localPosition);
+        _gestures.pointerMove(e.pointer, e.localPosition, e.timeStamp);
+      },
       onPointerUp: (e) {
+        setState(() => _touches.remove(e.pointer));
         _fingers = (_fingers - 1).clamp(0, 10);
         _gestures.pointerUp(e.pointer, e.localPosition, e.timeStamp);
         _flush();
       },
       onPointerCancel: (e) {
+        setState(_touches.clear);
         _fingers = 0;
         _gestures.cancel();
         _flush();
       },
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: scheme.surface,
+          color: scheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: scheme.primary.withValues(alpha: 0.25)),
+          border: Border.all(color: scheme.outlineVariant),
         ),
-        child: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(32),
-            child: Text(
-              widget.hint ?? '',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: scheme.onSurface.withValues(alpha: 0.45)),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Center(
+              child: AnimatedOpacity(
+                opacity: _touches.isEmpty ? 1 : 0,
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOut,
+                child: Padding(
+                  padding: const EdgeInsets.all(32),
+                  child: Text(
+                    widget.hint ?? '',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+                      height: 1.6,
+                    ),
+                  ),
+                ),
+              ),
             ),
-          ),
+            for (final p in _touches.values)
+              Positioned(
+                left: p.dx - _dotRadius,
+                top: p.dy - _dotRadius,
+                child: IgnorePointer(
+                  child: Container(
+                    key: const Key('touch-dot'),
+                    width: _dotRadius * 2,
+                    height: _dotRadius * 2,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: scheme.primary.withValues(alpha: 0.12),
+                      border: Border.all(
+                        color: scheme.primary.withValues(alpha: 0.55),
+                        width: 1.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
   }
 }
+
+/// Rayon du cercle affiché sous un doigt, à peu près la taille d'un pouce.
+const _dotRadius = 26.0;
