@@ -36,5 +36,14 @@
   "keyLeft": "Left",
   "keyUp": "Up",
   "keyDown": "Down",
-  "keyRight": "Right"
+  "keyRight": "Right",
+  "keyTab": "Tab",
+  "languageFrench": "Français",
+  "languageEnglish": "English",
+  "aboutTitle": "About",
+  "aboutVersion": "Version {version} ({build})",
+  "aboutDescription": "Turn your phone into a mouse and keyboard to control your PC on the same Wi-Fi. No data leaves your local network.",
+  "aboutLicense": "Free software under the MIT license.",
+  "privacyPolicy": "Privacy policy",
+  "openSourceLicenses": "Open source licenses"
 }

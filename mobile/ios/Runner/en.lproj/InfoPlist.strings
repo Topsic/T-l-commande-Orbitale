@@ -1,0 +1,4 @@
+/* iOS system strings (English). */
+"CFBundleDisplayName" = "Orbitale";
+"NSCameraUsageDescription" = "The camera is only used to scan the QR code shown by your PC.";
+"NSLocalNetworkUsageDescription" = "Local network access lets you connect to your PC on the same Wi-Fi.";

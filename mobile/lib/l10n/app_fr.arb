@@ -162,5 +162,49 @@
   "keyRight": "Droite",
   "@keyRight": {
     "description": "Flèche droite"
+  },
+  "keyTab": "Tab",
+  "@keyTab": {
+    "description": "Touche Tabulation (libellé court de la touche)"
+  },
+  "languageFrench": "Français",
+  "@languageFrench": {
+    "description": "Nom du français, écrit dans sa propre langue"
+  },
+  "languageEnglish": "English",
+  "@languageEnglish": {
+    "description": "Nom de l'anglais, écrit dans sa propre langue"
+  },
+  "aboutTitle": "À propos",
+  "@aboutTitle": {
+    "description": "Titre de l'écran À propos"
+  },
+  "aboutVersion": "Version {version} ({build})",
+  "@aboutVersion": {
+    "description": "Version de l'app",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "build": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutDescription": "Transformez votre téléphone en souris et clavier pour contrôler votre PC sur le même Wi-Fi. Aucune donnée ne quitte votre réseau local.",
+  "@aboutDescription": {
+    "description": "Présentation courte de l'app"
+  },
+  "aboutLicense": "Logiciel libre sous licence MIT.",
+  "@aboutLicense": {
+    "description": "Licence de l'app"
+  },
+  "privacyPolicy": "Politique de confidentialité",
+  "@privacyPolicy": {
+    "description": "Lien vers la politique de confidentialité"
+  },
+  "openSourceLicenses": "Licences open source",
+  "@openSourceLicenses": {
+    "description": "Lien vers les licences des bibliothèques utilisées"
   }
 }
