@@ -1,0 +1,10 @@
+[package]
+name = "orbitale-core"
+description = "Core logic of Télécommande Orbitale: protocol, pairing, WSS server, input injection"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
