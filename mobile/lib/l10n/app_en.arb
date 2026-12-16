@@ -3,7 +3,6 @@
   "homeTitle": "Orbital Remote",
   "scanButton": "Scan the QR code",
   "knownPcsTitle": "My PCs",
-  "emptyHint": "Open Orbital Remote on your PC, then scan the QR code it shows.",
   "connecting": "Connecting…",
   "pcRemoved": "{pcName} removed",
   "errorBadToken": "Code expired, show a new QR on the PC",
@@ -45,7 +44,7 @@
   "aboutLicense": "Free software under the MIT license.",
   "privacyPolicy": "Privacy policy",
   "openSourceLicenses": "Open source licenses",
-  "emptyTitle": "No PC yet",
+  "emptyTitle": "Link your first PC",
   "lastConnected": "Last connected {date}",
   "@lastConnected": {
     "placeholders": {
@@ -137,5 +136,10 @@
   "customSave": "Save",
   "customDelete": "Delete",
   "customLongPressHint": "Long-press a custom shortcut to edit it.",
-  "modeMouse": "Mouse"
+  "modeMouse": "Mouse",
+  "firstStepInstall": "Install Orbital Remote on the Windows PC",
+  "firstStepWifi": "Join the same Wi-Fi as the PC",
+  "firstStepScan": "Scan the QR code the PC shows",
+  "reconnect": "Reconnect",
+  "otherPcs": "Other PCs"
 }
