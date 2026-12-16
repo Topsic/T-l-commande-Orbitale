@@ -135,6 +135,29 @@ pub fn revoke_device(
     Ok(revoked)
 }
 
+#[tauri::command]
+pub fn get_autostart(app: AppHandle) -> Result<bool, String> {
+    use tauri_plugin_autostart::ManagerExt;
+    app.autolaunch().is_enabled().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn set_autostart(app: AppHandle, enabled: bool) -> Result<(), String> {
+    use tauri_plugin_autostart::ManagerExt;
+    let launcher = app.autolaunch();
+    let result = if enabled {
+        launcher.enable()
+    } else {
+        launcher.disable()
+    };
+    result.map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn firewall_rule_present() -> bool {
+    crate::system::firewall_rule_present()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

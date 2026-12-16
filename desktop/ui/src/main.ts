@@ -39,6 +39,21 @@ const refreshButton = $<HTMLButtonElement>("#refresh");
 const deviceList = $<HTMLUListElement>("#devices");
 const noDevices = $<HTMLElement>("#no-devices");
 
+const firewallBanner = $<HTMLElement>("#firewall");
+const autostart = $<HTMLInputElement>("#autostart");
+
+async function loadSystem(): Promise<void> {
+  firewallBanner.hidden = await invoke<boolean>("firewall_rule_present").catch(() => true);
+  autostart.checked = await invoke<boolean>("get_autostart").catch(() => false);
+}
+
+autostart.addEventListener("change", () => {
+  const wanted = autostart.checked;
+  invoke("set_autostart", { enabled: wanted }).catch(() => {
+    autostart.checked = !wanted;
+  });
+});
+
 const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
 
 function renderDevices(devices: DeviceView[]): void {
@@ -116,6 +131,7 @@ function tick(): void {
 
 void load("get_pairing");
 void loadDevices();
+void loadSystem();
 }
 
 refreshButton.addEventListener("click", () => void load("refresh_pairing"));
@@ -135,3 +151,4 @@ void listen("devices-changed", () => void loadDevices());
 
 void load("get_pairing");
 void loadDevices();
+void loadSystem();
