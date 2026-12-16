@@ -7,6 +7,33 @@ projet respecte le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-16
+
+### Added
+- **Thèmes** : six thèmes (Orbite, Nuit, Clair, Nébuleuse, Aurore, Solaire)
+  et une couleur d'accent au choix, ajustée pour rester lisible. La fenêtre
+  du PC prend le thème du téléphone (#34).
+- **Mode une main** : une barre sous le pouce avec un clic gauche qui reste
+  enfoncé pour glisser-déposer, un clic droit et une bande de défilement.
+  Au-dessus, une rangée de raccourcis : 18 au choix, à cocher et ranger.
+  Le mode gaucher met la barre en miroir (#35).
+- **Manette Xbox** : le téléphone devient une manette Xbox 360 que Windows
+  reconnaît, avec deux sticks, la croix, A B X Y, gâchettes, Start et Back,
+  en paysage et en multitouch. Elle demande le pilote ViGEmBus sur le PC ;
+  s'il manque, le téléphone et la fenêtre du PC le disent (#36).
+- **Touches** : le PC reconnaît le volume, lecture/pause, les pistes,
+  Impr. écran, Début/Fin et Page préc./suiv.
+
+### Changed
+- Protocole v2. Le PC accepte encore les téléphones en v1. Un PC resté en
+  1.x refuse un téléphone en 2.0 : mettez à jour les deux.
+
+### Fixed
+- Le pointeur avançait par à-coups ou avec du retard : les mouvements sont
+  maintenant lissés par tranches de 4 ms côté PC, l'algorithme de Nagle est
+  coupé et, sur Android, le Wi-Fi reste en mode faible latence pendant la
+  session (#33).
+
 ## [1.1.0] - 2026-12-16
 
 ### Changed
@@ -61,5 +88,7 @@ Première version : le téléphone devient souris et clavier du PC, sur le même
 - Une touche dont l'injection échoue ne laisse plus Ctrl, Alt, Maj ou Win
   enfoncé (#24).
 
-[Unreleased]: https://github.com/Topsic/T-l-commande-Orbitale/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/Topsic/T-l-commande-Orbitale/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/Topsic/T-l-commande-Orbitale/compare/v1.1.0...v2.0.0
+[1.1.0]: https://github.com/Topsic/T-l-commande-Orbitale/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Topsic/T-l-commande-Orbitale/releases/tag/v1.0.0
