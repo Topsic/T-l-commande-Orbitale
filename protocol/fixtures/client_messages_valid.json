@@ -1,0 +1,129 @@
+[
+  {
+    "name": "pair",
+    "json": {
+      "t": "pair",
+      "token": "q3Z8xK2mN5pR7tV9wY1aBc",
+      "device": {
+        "id": "4f1c2b7e-9a3d-4e5f-8b6a-1c2d3e4f5a6b",
+        "name": "Pixel 9"
+      },
+      "proto": 1
+    }
+  },
+  {
+    "name": "hello",
+    "json": {
+      "t": "hello",
+      "deviceId": "4f1c2b7e-9a3d-4e5f-8b6a-1c2d3e4f5a6b",
+      "deviceKey": "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCde",
+      "proto": 1
+    }
+  },
+  {
+    "name": "move",
+    "json": {
+      "t": "m",
+      "dx": 12.5,
+      "dy": -3
+    }
+  },
+  {
+    "name": "move_limit",
+    "json": {
+      "t": "m",
+      "dx": 1000,
+      "dy": -1000
+    }
+  },
+  {
+    "name": "button_left_click",
+    "json": {
+      "t": "b",
+      "btn": "left",
+      "a": "click"
+    }
+  },
+  {
+    "name": "button_right_down",
+    "json": {
+      "t": "b",
+      "btn": "right",
+      "a": "down"
+    }
+  },
+  {
+    "name": "scroll",
+    "json": {
+      "t": "s",
+      "dx": 0,
+      "dy": 2
+    }
+  },
+  {
+    "name": "text_unicode",
+    "json": {
+      "t": "txt",
+      "v": "Été 2026 🚀"
+    }
+  },
+  {
+    "name": "text_max",
+    "json": {
+      "t": "txt",
+      "v": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "name": "key_enter",
+    "json": {
+      "t": "k",
+      "key": "enter",
+      "mods": [],
+      "a": "press"
+    }
+  },
+  {
+    "name": "key_ctrl_c",
+    "json": {
+      "t": "k",
+      "key": "c",
+      "mods": [
+        "ctrl"
+      ],
+      "a": "press"
+    }
+  },
+  {
+    "name": "key_no_mods_field",
+    "json": {
+      "t": "k",
+      "key": "escape",
+      "a": "press"
+    }
+  },
+  {
+    "name": "key_shift_down",
+    "json": {
+      "t": "k",
+      "key": "é",
+      "mods": [
+        "shift",
+        "alt"
+      ],
+      "a": "down"
+    }
+  },
+  {
+    "name": "ping",
+    "json": {
+      "t": "ping"
+    }
+  },
+  {
+    "name": "pong",
+    "json": {
+      "t": "pong"
+    }
+  }
+]

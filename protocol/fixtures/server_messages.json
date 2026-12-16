@@ -1,0 +1,80 @@
+[
+  {
+    "name": "paired",
+    "json": {
+      "t": "paired",
+      "deviceKey": "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCde",
+      "pc": {
+        "id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+        "name": "Bureau-Topsic"
+      }
+    }
+  },
+  {
+    "name": "welcome",
+    "json": {
+      "t": "welcome"
+    }
+  },
+  {
+    "name": "error_bad_token",
+    "json": {
+      "t": "error",
+      "code": "bad_token"
+    }
+  },
+  {
+    "name": "error_expired",
+    "json": {
+      "t": "error",
+      "code": "expired"
+    }
+  },
+  {
+    "name": "error_revoked",
+    "json": {
+      "t": "error",
+      "code": "revoked"
+    }
+  },
+  {
+    "name": "error_proto_mismatch",
+    "json": {
+      "t": "error",
+      "code": "proto_mismatch"
+    }
+  },
+  {
+    "name": "error_busy",
+    "json": {
+      "t": "error",
+      "code": "busy"
+    }
+  },
+  {
+    "name": "error_rate_limited",
+    "json": {
+      "t": "error",
+      "code": "rate_limited"
+    }
+  },
+  {
+    "name": "error_invalid_message",
+    "json": {
+      "t": "error",
+      "code": "invalid_message"
+    }
+  },
+  {
+    "name": "ping",
+    "json": {
+      "t": "ping"
+    }
+  },
+  {
+    "name": "pong",
+    "json": {
+      "t": "pong"
+    }
+  }
+]
