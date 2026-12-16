@@ -111,10 +111,6 @@
   "@languageSystem": {
     "description": "Suivre la langue du système"
   },
-  "touchpadHint": "Glissez pour déplacer le curseur\nTouchez pour cliquer · deux doigts pour le clic droit et le défilement\nTouchez deux fois en gardant le doigt pour glisser-déposer",
-  "@touchpadHint": {
-    "description": "Aide affichée sur le pavé tactile"
-  },
   "keyboard": "Clavier",
   "@keyboard": {
     "description": "Bouton qui ouvre le panneau clavier"
@@ -569,5 +565,33 @@
   "otherPcs": "Autres PC",
   "@otherPcs": {
     "description": "Titre de la liste des autres PC connus, sous la carte du dernier"
+  },
+  "gesturesTitle": "Les gestes du pavé",
+  "@gesturesTitle": {
+    "description": "Titre du guide des gestes, affiché la première fois sur le pavé"
+  },
+  "gestureMove": "Glisser un doigt : le curseur suit",
+  "@gestureMove": {
+    "description": "Geste : déplacer le curseur"
+  },
+  "gestureTap": "Toucher : clic gauche",
+  "@gestureTap": {
+    "description": "Geste : clic gauche"
+  },
+  "gestureTwoFingers": "Deux doigts : toucher pour le clic droit, glisser pour défiler",
+  "@gestureTwoFingers": {
+    "description": "Geste : clic droit et défilement"
+  },
+  "gestureDrag": "Toucher deux fois et garder le doigt : glisser-déposer",
+  "@gestureDrag": {
+    "description": "Geste : glisser-déposer"
+  },
+  "gesturesDone": "Compris",
+  "@gesturesDone": {
+    "description": "Ferme le guide des gestes pour de bon"
+  },
+  "gesturesReplay": "Revoir les gestes du pavé",
+  "@gesturesReplay": {
+    "description": "Réglages : rouvrir le guide des gestes"
   }
 }

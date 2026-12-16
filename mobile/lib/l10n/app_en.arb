@@ -24,7 +24,6 @@
   "haptics": "Vibrate on click",
   "language": "Language",
   "languageSystem": "Phone language",
-  "touchpadHint": "Slide to move the pointer\nTap to click · two fingers to right-click and scroll\nDouble-tap and hold to drag",
   "keyboard": "Keyboard",
   "keyShift": "Shift",
   "keyEscape": "Esc",
@@ -141,5 +140,12 @@
   "firstStepWifi": "Join the same Wi-Fi as the PC",
   "firstStepScan": "Scan the QR code the PC shows",
   "reconnect": "Reconnect",
-  "otherPcs": "Other PCs"
+  "otherPcs": "Other PCs",
+  "gesturesTitle": "Touchpad gestures",
+  "gestureMove": "Slide one finger: the pointer follows",
+  "gestureTap": "Tap: left click",
+  "gestureTwoFingers": "Two fingers: tap to right-click, slide to scroll",
+  "gestureDrag": "Tap twice and hold: drag and drop",
+  "gesturesDone": "Got it",
+  "gesturesReplay": "Show the touchpad gestures again"
 }

@@ -18,6 +18,19 @@ void main() {
     expect(s.naturalScroll, isFalse);
     expect(s.haptics, isTrue);
     expect(s.locale, isNull);
+    expect(s.gesturesSeen, isFalse);
+  });
+
+  test('having seen the gestures is remembered', () async {
+    final first = ProviderContainer();
+    await first.read(settingsProvider.future);
+    await first
+        .read(settingsProvider.notifier)
+        .change((s) => s.copyWith(gesturesSeen: true));
+    first.dispose();
+    final second = ProviderContainer();
+    addTearDown(second.dispose);
+    expect((await second.read(settingsProvider.future)).gesturesSeen, isTrue);
   });
 
   test('settings_persist_and_reload', () async {

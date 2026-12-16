@@ -34,7 +34,11 @@ Future<ScriptedController> pumpApp(
   ConnState initial, {
   Map<String, Object> prefs = const {},
 }) async {
-  SharedPreferences.setMockInitialValues(prefs);
+  // Le guide des gestes a déjà été vu, sauf si le test dit le contraire.
+  SharedPreferences.setMockInitialValues({
+    'settings.gesturesSeen': true,
+    ...prefs,
+  });
   final controller = ScriptedController(initial);
   final wakelock = <bool>[];
   await tester.pumpWidget(
@@ -80,6 +84,45 @@ void main() {
       find.text('BUREAU-SALON'),
     );
     expect(name.didExceedMaxLines, isFalse);
+  });
+
+  testWidgets('the first time, the touchpad shows its gestures', (
+    tester,
+  ) async {
+    final c = await pumpApp(
+      tester,
+      const Idle(),
+      prefs: {'settings.gesturesSeen': false},
+    );
+    c.set(const Connected('Bureau'));
+    await tester.pumpAndSettle();
+    final guide = find.byKey(const Key('gesture-guide'));
+    expect(guide, findsOneWidget);
+    expect(find.text('Les gestes du pavé'), findsOneWidget);
+    expect(find.text('Glisser un doigt : le curseur suit'), findsOneWidget);
+    expect(find.text('Toucher : clic gauche'), findsOneWidget);
+    expect(
+      find.text(
+        'Deux doigts : toucher pour le clic droit, glisser pour défiler',
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Toucher deux fois et garder le doigt : glisser-déposer'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Compris'));
+    await tester.pumpAndSettle();
+    expect(guide, findsNothing);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('settings.gesturesSeen'), isTrue);
+  });
+
+  testWidgets('once seen, the gestures guide stays away', (tester) async {
+    final c = await pumpApp(tester, const Idle());
+    c.set(const Connected('Bureau'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('gesture-guide')), findsNothing);
   });
 
   testWidgets('Souris closes the keyboard', (tester) async {

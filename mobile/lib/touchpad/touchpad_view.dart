@@ -18,14 +18,12 @@ class TouchpadView extends StatefulWidget {
     this.sensitivity = 1.0,
     this.naturalScroll = false,
     this.haptics = true,
-    this.hint,
   });
 
   final void Function(ClientMessage) send;
   final double sensitivity;
   final bool naturalScroll;
   final bool haptics;
-  final String? hint;
 
   @override
   State<TouchpadView> createState() => _TouchpadViewState();
@@ -127,24 +125,6 @@ class _TouchpadViewState extends State<TouchpadView>
             const ClipRRect(
               borderRadius: BorderRadius.all(Radius.circular(24)),
               child: StarField(intensity: 0.55),
-            ),
-            Center(
-              child: AnimatedOpacity(
-                opacity: _touches.isEmpty ? 1 : 0,
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                child: Padding(
-                  padding: const EdgeInsets.all(32),
-                  child: Text(
-                    widget.hint ?? '',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
-                      height: 1.6,
-                    ),
-                  ),
-                ),
-              ),
             ),
             for (final p in _touches.values)
               Positioned(

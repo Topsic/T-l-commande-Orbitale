@@ -9,6 +9,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../settings/settings.dart';
 import '../touchpad/one_hand_bar.dart';
 import '../touchpad/touchpad_view.dart';
+import 'gesture_guide.dart';
 import 'mode_dock.dart';
 
 /// Garde l'écran allumé (true) ou rend la main au système (false).
@@ -100,12 +101,24 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
             Expanded(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(16, 4, 16, 0),
-                child: TouchpadView(
-                  send: ref.read(connectionProvider.notifier).send,
-                  sensitivity: settings.sensitivity,
-                  naturalScroll: settings.naturalScroll,
-                  haptics: settings.haptics,
-                  hint: l10n.touchpadHint,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    TouchpadView(
+                      send: ref.read(connectionProvider.notifier).send,
+                      sensitivity: settings.sensitivity,
+                      naturalScroll: settings.naturalScroll,
+                      haptics: settings.haptics,
+                    ),
+                    if (ref.watch(settingsProvider).hasValue &&
+                        !settings.gesturesSeen)
+                      GestureGuide(
+                        key: const Key('gesture-guide'),
+                        onDone: () => ref
+                            .read(settingsProvider.notifier)
+                            .change((s) => s.copyWith(gesturesSeen: true)),
+                      ),
+                  ],
                 ),
               ),
             ),
