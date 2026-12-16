@@ -16,9 +16,10 @@ use tokio_tungstenite::WebSocketStream;
 use tokio_util::sync::CancellationToken;
 
 use super::{Active, InputCommand, ServerEvent, Shared, MAX_FRAME_BYTES};
+use crate::input::gamepad::{PadReport, VirtualPad};
 use crate::net::is_allowed_peer;
 use crate::protocol::{
-    parse_client, ClientMsg, ErrorCode, ServerMsg, MIN_PROTO_VERSION, PROTO_VERSION,
+    parse_client, ClientMsg, ErrorCode, PadStatus, ServerMsg, MIN_PROTO_VERSION, PROTO_VERSION,
 };
 
 fn now_secs() -> u64 {
@@ -168,6 +169,35 @@ fn authenticate(shared: &Shared, ip: IpAddr, text: &str) -> Result<Authenticated
     result
 }
 
+/// Manette de la session.
+enum PadSlot {
+    Idle,
+    Plugged(Box<dyn VirtualPad>),
+    /// Échec signalé une fois ; pas de nouvel essai avant `padEnd`.
+    Unavailable,
+}
+
+/// Branche la manette au besoin puis lui transmet l'état. Renvoie le statut
+/// à signaler au téléphone, la première fois seulement.
+fn drive_pad(shared: &Shared, slot: &mut PadSlot, report: &PadReport) -> Option<PadStatus> {
+    if matches!(slot, PadSlot::Idle) {
+        match shared.pads.plug() {
+            Ok(pad) => *slot = PadSlot::Plugged(pad),
+            Err(status) => {
+                *slot = PadSlot::Unavailable;
+                return Some(status);
+            }
+        }
+    }
+    if let PadSlot::Plugged(pad) = slot {
+        if let Err(status) = pad.update(report) {
+            *slot = PadSlot::Unavailable;
+            return Some(status);
+        }
+    }
+    None
+}
+
 /// Boucle de session : relaie les commandes jusqu'à fermeture, silence ou remplacement.
 async fn relay<S>(shared: &Shared, ws: &mut WebSocketStream<S>, cancel: &CancellationToken)
 where
@@ -177,6 +207,8 @@ where
     ping.set_missed_tick_behavior(MissedTickBehavior::Delay);
     ping.tick().await;
     let mut last_seen = Instant::now();
+    // Débranchée à la sortie de la fonction, quelle qu'en soit la raison.
+    let mut pad = PadSlot::Idle;
     loop {
         tokio::select! {
             _ = cancel.cancelled() => return,
@@ -214,6 +246,20 @@ where
                     ClientMsg::Pong => continue,
                     ClientMsg::Theme { id, accent } => {
                         shared.emit(ServerEvent::Theme { id, accent });
+                        continue;
+                    }
+                    ClientMsg::Pad { b, lx, ly, rx, ry, lt, rt } => {
+                        let report = PadReport::from_message(b, [lx, ly, rx, ry], lt, rt);
+                        if let Some(status) = drive_pad(shared, &mut pad, &report) {
+                            shared.emit(ServerEvent::PadUnavailable { status });
+                            if send(ws, &ServerMsg::PadStatus { state: status }).await.is_err() {
+                                return;
+                            }
+                        }
+                        continue;
+                    }
+                    ClientMsg::PadEnd => {
+                        pad = PadSlot::Idle;
                         continue;
                     }
                     ClientMsg::Pair { .. } | ClientMsg::Hello { .. } => return,

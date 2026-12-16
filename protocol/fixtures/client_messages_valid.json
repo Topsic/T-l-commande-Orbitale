@@ -169,5 +169,37 @@
       ],
       "a": "press"
     }
+  },
+  {
+    "name": "pad",
+    "json": {
+      "t": "pad",
+      "b": 4097,
+      "lx": 0.5,
+      "ly": -1,
+      "rx": 0,
+      "ry": 1,
+      "lt": 0,
+      "rt": 1
+    }
+  },
+  {
+    "name": "pad_rest",
+    "json": {
+      "t": "pad",
+      "b": 0,
+      "lx": 0,
+      "ly": 0,
+      "rx": 0,
+      "ry": 0,
+      "lt": 0,
+      "rt": 0
+    }
+  },
+  {
+    "name": "pad_end",
+    "json": {
+      "t": "padEnd"
+    }
   }
 ]

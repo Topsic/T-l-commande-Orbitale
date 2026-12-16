@@ -16,6 +16,9 @@ pub const MAX_THEME_ID: usize = 32;
 /// Amplitude maximale d'un déplacement ou d'un défilement, par message.
 pub const MAX_DELTA: f32 = 1000.0;
 
+/// Boutons de manette connus : les bits XInput, sauf 0x0800 (inutilisé).
+pub const PAD_BUTTONS_MASK: u16 = 0xF7FF;
+
 /// Longueur maximale d'un message `txt`, en caractères.
 pub const MAX_TEXT_CHARS: usize = 1024;
 
@@ -78,6 +81,20 @@ pub enum ClientMsg {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         accent: Option<String>,
     },
+    /// État de la manette (v2). `b` : boutons, bits XInput. Axes dans
+    /// [-1, 1], vers le haut et la droite positifs ; gâchettes dans [0, 1].
+    Pad {
+        b: u16,
+        lx: f32,
+        ly: f32,
+        rx: f32,
+        ry: f32,
+        lt: f32,
+        rt: f32,
+    },
+    /// Le téléphone quitte l'écran manette (v2).
+    #[serde(rename = "padEnd")]
+    PadEnd,
     Ping,
     Pong,
 }
@@ -86,11 +103,31 @@ pub enum ClientMsg {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "t", rename_all = "lowercase", rename_all_fields = "camelCase")]
 pub enum ServerMsg {
-    Paired { device_key: String, pc: PcInfo },
+    Paired {
+        device_key: String,
+        pc: PcInfo,
+    },
     Welcome,
-    Error { code: ErrorCode },
+    Error {
+        code: ErrorCode,
+    },
+    /// La manette ne peut pas être branchée (v2).
+    #[serde(rename = "padStatus")]
+    PadStatus {
+        state: PadStatus,
+    },
     Ping,
     Pong,
+}
+
+/// Pourquoi la manette virtuelle n'est pas disponible.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PadStatus {
+    /// Le pilote ViGEmBus n'est pas installé sur le PC.
+    NoDriver,
+    /// Le pilote est là, mais la manette n'a pas pu être branchée.
+    Failed,
 }
 
 /// Raison d'un refus (`docs/protocol.md`, §6).
@@ -148,6 +185,25 @@ impl ClientMsg {
                     return Err(ProtocolError::OutOfRange("theme.accent"));
                 }
             }
+            ClientMsg::Pad {
+                b,
+                lx,
+                ly,
+                rx,
+                ry,
+                lt,
+                rt,
+            } => {
+                if b & !PAD_BUTTONS_MASK != 0 {
+                    return Err(ProtocolError::OutOfRange("pad.b"));
+                }
+                if ![lx, ly, rx, ry].iter().all(|v| in_range(**v, -1.0, 1.0)) {
+                    return Err(ProtocolError::OutOfRange("pad axes"));
+                }
+                if !in_range(*lt, 0.0, 1.0) || !in_range(*rt, 0.0, 1.0) {
+                    return Err(ProtocolError::OutOfRange("pad triggers"));
+                }
+            }
             _ => {}
         }
         Ok(())
@@ -157,6 +213,10 @@ impl ClientMsg {
 /// `#rrggbb`, chiffres hexadécimaux.
 fn is_hex_color(s: &str) -> bool {
     s.len() == 7 && s.starts_with('#') && s[1..].chars().all(|c| c.is_ascii_hexdigit())
+}
+
+fn in_range(v: f32, min: f32, max: f32) -> bool {
+    v.is_finite() && (min..=max).contains(&v)
 }
 
 fn delta_ok(v: f32) -> bool {

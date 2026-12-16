@@ -74,12 +74,24 @@ limites rend le message invalide.
 | `txt` | `v` (string, 1 à 1024 caractères) | Texte Unicode à taper |
 | `k` | `key`, `mods` (liste, optionnelle), `a` (`press` `down` `up`) | Touche |
 | `theme` | `id` (1 à 32 lettres minuscules), `accent` (optionnel, `#rrggbb`) | v2. Thème choisi sur le téléphone ; la fenêtre du PC le reprend. Envoyé après `paired`/`welcome` puis à chaque changement |
+| `pad` | `b`, `lx`, `ly`, `rx`, `ry`, `lt`, `rt` | v2. État complet de la manette, à chaque changement, au plus 60 fois par seconde. La première trame branche une manette Xbox 360 virtuelle |
+| `padEnd` | — | v2. Le téléphone quitte l'écran manette ; le PC la débranche |
 | `ping` / `pong` | — | Maintien de la connexion |
 
 Identifiants de thème connus : `orbit`, `night`, `light`, `nebula`, `aurora`,
 `solar`. Le PC affiche `orbit` pour un identifiant qu'il ne connaît pas. Sans
 `accent`, c'est la couleur du thème ; sinon c'est la couleur déjà ajustée par
 le téléphone pour rester lisible sur le fond du thème.
+
+Manette (`pad`) :
+- `b` : boutons enfoncés, bits XInput — haut `0x0001`, bas `0x0002`,
+  gauche `0x0004`, droite `0x0008`, Start `0x0010`, Back `0x0020`, clic
+  stick gauche `0x0040`, clic stick droit `0x0080`, LB `0x0100`, RB
+  `0x0200`, Guide `0x0400`, A `0x1000`, B `0x2000`, X `0x4000`, Y `0x8000`.
+  Le bit `0x0800` est refusé.
+- `lx`, `ly`, `rx`, `ry` : sticks, de -1 à 1 ; droite et **haut** positifs.
+- `lt`, `rt` : gâchettes, de 0 à 1.
+- La manette est aussi débranchée à la fin de la session.
 
 ### PC → Téléphone
 
@@ -88,6 +100,7 @@ le téléphone pour rester lisible sur le fond du thème.
 | `paired` | `deviceKey` (43 caractères base64url), `pc` `{id, name}` | Appairage réussi |
 | `welcome` | — | Reconnexion acceptée |
 | `error` | `code` | Refus (voir §6), suivi de la fermeture |
+| `padStatus` | `state` : `no_driver` (pilote ViGEmBus absent) ou `failed` | v2. La manette n'a pas pu être branchée. Envoyé une fois ; le PC ne réessaie qu'après un `padEnd` |
 | `ping` / `pong` | — | Maintien de la connexion |
 
 ## 5. Touches

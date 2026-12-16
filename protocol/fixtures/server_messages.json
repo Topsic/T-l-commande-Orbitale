@@ -76,5 +76,12 @@
     "json": {
       "t": "pong"
     }
+  },
+  {
+    "name": "pad_status_no_driver",
+    "json": {
+      "t": "padStatus",
+      "state": "no_driver"
+    }
   }
 ]
