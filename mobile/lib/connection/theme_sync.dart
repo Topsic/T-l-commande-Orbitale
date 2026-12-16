@@ -32,6 +32,8 @@ final themeSyncProvider = Provider<void>((ref) {
       final before = prev?.value;
       final after = next.value;
       if (after == null) return;
+      // Premier chargement : la connexion, si elle arrive après, enverra.
+      if (before == null && ref.read(connectionProvider) is! Connected) return;
       if (before != null &&
           before.themeId == after.themeId &&
           before.accent == after.accent) {

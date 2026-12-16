@@ -296,5 +296,130 @@
   "accentMoon": "Lune",
   "@accentMoon": {
     "description": "Nom d'une couleur d'accent, blanc bleuté"
+  },
+  "shortcutCopy": "Copier",
+  "@shortcutCopy": {
+    "description": "Raccourci du mode une main"
+  },
+  "shortcutPaste": "Coller",
+  "@shortcutPaste": {
+    "description": "Raccourci du mode une main"
+  },
+  "shortcutCut": "Couper",
+  "@shortcutCut": {
+    "description": "Raccourci du mode une main"
+  },
+  "shortcutUndo": "Annuler",
+  "@shortcutUndo": {
+    "description": "Raccourci du mode une main"
+  },
+  "shortcutRedo": "Rétablir",
+  "@shortcutRedo": {
+    "description": "Raccourci du mode une main"
+  },
+  "shortcutSelectAll": "Tout sélectionner",
+  "@shortcutSelectAll": {
+    "description": "Raccourci du mode une main"
+  },
+  "shortcutAltTab": "Changer de fenêtre",
+  "@shortcutAltTab": {
+    "description": "Raccourci du mode une main"
+  },
+  "shortcutDesktop": "Bureau",
+  "@shortcutDesktop": {
+    "description": "Raccourci du mode une main"
+  },
+  "shortcutScreenshot": "Capture d'écran",
+  "@shortcutScreenshot": {
+    "description": "Raccourci du mode une main"
+  },
+  "shortcutVolumeDown": "Volume −",
+  "@shortcutVolumeDown": {
+    "description": "Raccourci du mode une main"
+  },
+  "shortcutVolumeUp": "Volume +",
+  "@shortcutVolumeUp": {
+    "description": "Raccourci du mode une main"
+  },
+  "shortcutMute": "Muet",
+  "@shortcutMute": {
+    "description": "Raccourci du mode une main"
+  },
+  "shortcutPlayPause": "Lecture / pause",
+  "@shortcutPlayPause": {
+    "description": "Raccourci du mode une main"
+  },
+  "shortcutNextTrack": "Piste suivante",
+  "@shortcutNextTrack": {
+    "description": "Raccourci du mode une main"
+  },
+  "shortcutPrevTrack": "Piste précédente",
+  "@shortcutPrevTrack": {
+    "description": "Raccourci du mode une main"
+  },
+  "shortcutEscape": "Échap",
+  "@shortcutEscape": {
+    "description": "Raccourci du mode une main"
+  },
+  "shortcutEnter": "Entrée",
+  "@shortcutEnter": {
+    "description": "Raccourci du mode une main"
+  },
+  "shortcutBackspace": "Effacer",
+  "@shortcutBackspace": {
+    "description": "Raccourci du mode une main"
+  },
+  "oneHandLeftClick": "Clic gauche",
+  "@oneHandLeftClick": {
+    "description": "Bouton de la barre une main ; maintenir = glisser"
+  },
+  "oneHandRightClick": "Clic droit",
+  "@oneHandRightClick": {
+    "description": "Bouton de la barre une main"
+  },
+  "oneHandScroll": "Défilement : glissez vers le haut ou le bas",
+  "@oneHandScroll": {
+    "description": "Bande de défilement de la barre une main, pour les lecteurs d'écran"
+  },
+  "sectionOneHand": "Une main",
+  "@sectionOneHand": {
+    "description": "Groupe de réglages du mode une main"
+  },
+  "oneHandMode": "Mode une main",
+  "@oneHandMode": {
+    "description": "Interrupteur"
+  },
+  "oneHandModeHint": "Clics, défilement et raccourcis sous le pouce",
+  "@oneHandModeHint": {
+    "description": "Sous l'interrupteur du mode une main"
+  },
+  "leftHanded": "Main gauche",
+  "@leftHanded": {
+    "description": "Interrupteur : barre en miroir"
+  },
+  "leftHandedHint": "La barre passe en miroir",
+  "@leftHandedHint": {
+    "description": "Sous l'interrupteur main gauche"
+  },
+  "shortcutsTitle": "Raccourcis",
+  "@shortcutsTitle": {
+    "description": "Titre de l'écran de choix des raccourcis"
+  },
+  "shortcutsHint": "Cochez ceux à afficher, faites glisser pour les ranger.",
+  "@shortcutsHint": {
+    "description": "En haut de l'écran des raccourcis"
+  },
+  "shortcutsReset": "Par défaut",
+  "@shortcutsReset": {
+    "description": "Bouton qui remet les raccourcis par défaut"
+  },
+  "shortcutsCount": "{count, plural, =0{Aucun affiché} =1{1 affiché} other{{count} affichés}}",
+  "@shortcutsCount": {
+    "description": "Nombre de raccourcis affichés",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

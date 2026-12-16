@@ -97,6 +97,10 @@ le téléphone pour rester lisible sur le fond du thème.
 Noms : `escape`, `tab`, `enter`, `backspace`, `delete`, `up`, `down`, `left`,
 `right`, `space`.
 
+Ajoutés en v2 (un PC en 1.x les refuse comme message invalide) : `volumeUp`,
+`volumeDown`, `volumeMute`, `playPause`, `nextTrack`, `prevTrack`,
+`printScreen`, `home`, `end`, `pageUp`, `pageDown`.
+
 Modificateurs (`mods`) : `ctrl`, `alt`, `shift`, `meta` (touche Windows).
 
 `a: "press"` avec des modificateurs : le PC enfonce les modificateurs dans

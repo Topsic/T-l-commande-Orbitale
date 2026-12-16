@@ -115,5 +115,14 @@
       "t": "theme",
       "id": ""
     }
+  },
+  {
+    "name": "key_wrong_case",
+    "json": {
+      "t": "k",
+      "key": "VolumeUp",
+      "mods": [],
+      "a": "press"
+    }
   }
 ]
