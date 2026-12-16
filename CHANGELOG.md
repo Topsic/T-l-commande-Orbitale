@@ -7,6 +7,25 @@ projet respecte le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-16
+
+### Changed
+- **Appli téléphone** : palette sombre propre à l'appli au lieu des couleurs
+  Material par défaut ; accueil avec la date de dernière connexion de chaque
+  PC et un écran vide qui explique quoi faire ; cadre de visée dans le
+  scanner ; nom du PC et point « connecté » dans la télécommande ; un cercle
+  suit chaque doigt sur le pavé tactile ; réglages groupés.
+- **Fenêtre du PC** : mise en page épurée autour du QR code, état du
+  téléphone en clair, compte à rebours qui passe en ambre dans la dernière
+  minute, révocation confirmée sur place, interrupteur natif pour le
+  démarrage automatique.
+
+### Fixed
+- Une fois le QR code expiré, la fenêtre du PC relançait chaque seconde le
+  chargement du code, de la liste des téléphones et la vérification du
+  pare-feu. Elle demande maintenant un seul nouveau code (#29).
+- Toucher un PC connu pendant une connexion en cours en relançait une autre.
+
 ## [1.0.0] - 2026-12-16
 
 Première version : le téléphone devient souris et clavier du PC, sur le même Wi-Fi.
