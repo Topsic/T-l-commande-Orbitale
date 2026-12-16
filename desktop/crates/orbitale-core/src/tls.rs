@@ -45,6 +45,10 @@ pub fn fingerprint(cert_der: &[u8]) -> String {
 
 /// Configuration du serveur TLS, limitée à TLS 1.3.
 pub fn server_config(id: &Identity) -> anyhow::Result<Arc<rustls::ServerConfig>> {
+    // `ring` n'offre pas l'échange de clés post-quantique, mais aws-lc-rs exige
+    // CMake et NASM pour compiler sous Windows. Sur un réseau local avec un
+    // certificat épinglé, ce compromis est acceptable pour la v1.
+    #[allow(deprecated)]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let config = rustls::ServerConfig::builder_with_provider(provider)
         .with_protocol_versions(&[&rustls::version::TLS13])
