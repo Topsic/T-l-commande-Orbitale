@@ -296,6 +296,15 @@ ThemeData orbitaleTheme({ThemeId id = ThemeId.orbit, Color? accent}) {
         textStyle: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
       ),
     ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: Size.fromHeight(56),
+        foregroundColor: p.text,
+        side: BorderSide(color: p.outline),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        textStyle: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+      ),
+    ),
     listTileTheme: ListTileThemeData(
       contentPadding: EdgeInsets.symmetric(horizontal: 20),
       iconColor: p.muted,

@@ -141,6 +141,28 @@ void main() {
     expect(controller.reconnected, ['b']);
   });
 
+  testWidgets('scanning leads only while no PC is known', (tester) async {
+    await pumpHome(tester);
+    expect(
+      find.widgetWithText(FilledButton, 'Scanner le QR code'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('with a known PC, reconnecting leads and scanning steps back', (
+    tester,
+  ) async {
+    await pumpHome(tester, pcs: [pc('a', 'Bureau')]);
+    expect(
+      find.widgetWithText(OutlinedButton, 'Scanner le QR code'),
+      findsOneWidget,
+    );
+    expect(
+      find.widgetWithText(FilledButton, 'Scanner le QR code'),
+      findsNothing,
+    );
+  });
+
   testWidgets('the tapped PC shows that it is connecting', (tester) async {
     final controller = await pumpHome(
       tester,

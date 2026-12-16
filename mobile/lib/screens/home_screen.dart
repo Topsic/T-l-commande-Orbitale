@@ -34,6 +34,9 @@ class HomeScreen extends ConsumerWidget {
     });
 
     final connecting = conn is Connecting;
+    final VoidCallback? scan = connecting
+        ? null
+        : () => Navigator.of(context).pushNamed('/scan');
 
     return Scaffold(
       appBar: AppBar(
@@ -69,13 +72,19 @@ class HomeScreen extends ConsumerWidget {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                child: FilledButton.icon(
-                  onPressed: connecting
-                      ? null
-                      : () => Navigator.of(context).pushNamed('/scan'),
-                  icon: const Icon(Icons.qr_code_scanner),
-                  label: Text(l10n.scanButton),
-                ),
+                // Sans PC, scanner est l'action principale ; ensuite, c'est
+                // la reconnexion, et scanner passe au second plan.
+                child: pcs.isEmpty
+                    ? FilledButton.icon(
+                        onPressed: scan,
+                        icon: const Icon(Icons.qr_code_scanner),
+                        label: Text(l10n.scanButton),
+                      )
+                    : OutlinedButton.icon(
+                        onPressed: scan,
+                        icon: const Icon(Icons.qr_code_scanner),
+                        label: Text(l10n.scanButton),
+                      ),
               ),
             ],
           ),
