@@ -57,6 +57,7 @@ Requires the free, open source Orbital Remote app for Windows on a PC connected 
 | `CAMERA` | app, `mobile_scanner` | Lire le QR code d'appairage. Facultative : `uses-feature camera required=false`. |
 | `INTERNET` | app | Ouvrir la connexion WSS vers le PC sur le réseau local. |
 | `WAKE_LOCK` | `wakelock_plus` (si présente dans le manifeste fusionné) | Garder l'écran allumé pendant la télécommande. |
+| `ACCESS_NETWORK_STATE` | une dépendance (origine exacte : `build/app/outputs/logs/manifest-merger-release-report.txt`) | Permission « normale », sans demande à l'utilisateur : lire l'état de la connexion. Aucune donnée collectée. |
 | `com.topsic.orbitale.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX Core (si présente) | Permission interne à l'app, non visible par l'utilisateur : protège les récepteurs enregistrés dynamiquement. |
 
 La CI (`Check merged permissions` dans `.github/workflows/mobile.yml`) échoue si le manifeste fusionné contient une permission absente de ce tableau.
