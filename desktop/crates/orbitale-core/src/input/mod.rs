@@ -3,6 +3,7 @@
 pub mod dispatcher;
 pub mod enigo_backend;
 pub mod mock;
+pub mod pacer;
 pub mod worker;
 
 pub use dispatcher::Dispatcher;

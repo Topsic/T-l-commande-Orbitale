@@ -3,6 +3,8 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Lecture du QR code d'appairage. -->
     <uses-permission android:name="android.permission.CAMERA"/>
+    <!-- Verrou Wi-Fi basse latence pendant une session (curseur fluide). -->
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
 
     <application

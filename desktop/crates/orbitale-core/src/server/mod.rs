@@ -195,6 +195,9 @@ async fn accept_loop(
             _ = shutdown.cancelled() => break,
             accepted = listener.accept() => {
                 let Ok((tcp, peer)) = accepted else { continue };
+                // Les déplacements sont de petits messages fréquents : sans
+                // ça, Nagle les retient jusqu'à 200 ms (curseur saccadé).
+                let _ = tcp.set_nodelay(true);
                 tokio::spawn(session::run(
                     shared.clone(),
                     tcp,
