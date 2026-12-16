@@ -4,9 +4,10 @@ Ce document fait foi pour l'appli PC (`desktop/`) et l'app mobile (`mobile/`).
 Les exemples de référence sont dans `protocol/fixtures/` et sont vérifiés par
 les deux suites de tests.
 
-**Versions.** Le téléphone envoie `proto` 2 depuis la 2.0. Le PC accepte 1 et
-2 : un téléphone resté en 1.x continue de fonctionner, sans les messages
-marqués « v2 ». Toute autre valeur est refusée (`proto_mismatch`). L'URI du
+**Versions.** Le téléphone envoie `proto` 3 depuis la 3.0. Le PC accepte 1 à
+3. Un téléphone plus ancien continue de fonctionner, sans les messages marqués
+d'une version plus récente que la sienne. Toute autre valeur est refusée
+(`proto_mismatch`). L'URI du
 QR code garde sa propre version, `v=1`, car son format n'a pas changé.
 
 ## 1. Transport
@@ -101,6 +102,7 @@ Manette (`pad`) :
 | `welcome` | — | Reconnexion acceptée |
 | `error` | `code` | Refus (voir §6), suivi de la fermeture |
 | `padStatus` | `state` : `no_driver` (pilote ViGEmBus absent) ou `failed` | v2. La manette n'a pas pu être branchée. Envoyé une fois ; le PC ne réessaie qu'après un `padEnd` |
+| `rumble` | `l`, `r` (nombres de 0 à 1) | v3, seulement aux sessions en `proto` 3 ou plus. Un jeu fait vibrer la manette : gros moteur `l`, petit moteur `r`. Envoyé à chaque changement, et `{0, 0}` au débranchement si la manette vibrait |
 | `ping` / `pong` | — | Maintien de la connexion |
 
 ## 5. Touches
@@ -113,6 +115,8 @@ Noms : `escape`, `tab`, `enter`, `backspace`, `delete`, `up`, `down`, `left`,
 Ajoutés en v2 (un PC en 1.x les refuse comme message invalide) : `volumeUp`,
 `volumeDown`, `volumeMute`, `playPause`, `nextTrack`, `prevTrack`,
 `printScreen`, `home`, `end`, `pageUp`, `pageDown`.
+
+Ajoutés en v3 : `f1` à `f12` (sans zéro devant ; `f13` est refusé).
 
 Modificateurs (`mods`) : `ctrl`, `alt`, `shift`, `meta` (touche Windows).
 

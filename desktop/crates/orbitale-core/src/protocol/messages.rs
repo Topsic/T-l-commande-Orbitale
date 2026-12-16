@@ -1,11 +1,11 @@
-//! Messages du protocole v2 (voir `docs/protocol.md`, §4).
+//! Messages du protocole v3 (voir `docs/protocol.md`, §4).
 
 use serde::{Deserialize, Serialize};
 
 use super::keys::{BtnAction, KeyAction, KeyName, Modifier, MouseBtn};
 
 /// Version du protocole parlée par cette appli.
-pub const PROTO_VERSION: u32 = 2;
+pub const PROTO_VERSION: u32 = 3;
 
 /// Plus ancienne version encore acceptée (téléphones pas encore à jour).
 pub const MIN_PROTO_VERSION: u32 = 1;
@@ -115,6 +115,11 @@ pub enum ServerMsg {
     #[serde(rename = "padStatus")]
     PadStatus {
         state: PadStatus,
+    },
+    /// Vibration demandée par un jeu, de 0 à 1 par moteur (v3).
+    Rumble {
+        l: f32,
+        r: f32,
     },
     Ping,
     Pong,

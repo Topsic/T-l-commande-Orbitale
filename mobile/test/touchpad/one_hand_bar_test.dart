@@ -8,7 +8,7 @@ Future<List<Map<String, Object?>>> _pump(
   WidgetTester tester, {
   bool leftHanded = false,
   bool naturalScroll = false,
-  List<ShortcutId> shortcuts = defaultShortcuts,
+  List<Shortcut> shortcuts = defaultShortcuts,
 }) async {
   final sent = <Map<String, Object?>>[];
   await tester.pumpWidget(
@@ -126,6 +126,19 @@ void main() {
     for (final f in [_left(), _right(), _scroll()]) {
       expect(tester.getSize(f).height, greaterThanOrEqualTo(56));
     }
+  });
+
+  testWidgets('a custom shortcut types its text', (tester) async {
+    final sent = await _pump(
+      tester,
+      shortcuts: const [
+        CustomShortcut(id: 'x', name: 'Salut', text: 'Bonjour à tous'),
+      ],
+    );
+    await tester.tap(find.bySemanticsLabel('Salut'));
+    expect(sent, [
+      {'t': 'txt', 'v': 'Bonjour à tous'},
+    ]);
   });
 
   testWidgets('a shortcut sends its key', (tester) async {

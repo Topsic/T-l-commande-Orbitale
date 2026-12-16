@@ -7,6 +7,26 @@ projet respecte le [versionnage sémantique](https://semver.org/lang/fr/).
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-17
+
+### Added
+- **Raccourcis personnels** : créez vos propres raccourcis du mode une main,
+  soit une combinaison (Ctrl, Alt, Maj, Win avec une lettre, un chiffre,
+  F1 à F12 ou une touche nommée), soit un texte à taper. Jusqu'à 30 ; appui
+  long pour les modifier ou les supprimer (#41).
+- **Vibrations de la manette** : quand un jeu fait vibrer la manette, le
+  téléphone vibre aussi, à la force du moteur le plus fort (#42).
+- **Réglages de la manette** : zone morte des sticks (0 à 30 %, 10 % par
+  défaut) et interrupteur des vibrations, dans une nouvelle section
+  « Manette » (#43).
+- **Touches F1 à F12** reconnues par le PC.
+
+### Changed
+- Protocole v3 (#44). Le PC accepte encore les téléphones en v2 ; ceux-ci
+  ne reçoivent simplement pas les vibrations. Un PC resté en 2.x refuse un
+  téléphone en 3.0 : mettez à jour les deux.
+- Android : l'application demande la permission de vibrer.
+
 ## [2.0.0] - 2026-12-16
 
 ### Added
@@ -88,7 +108,8 @@ Première version : le téléphone devient souris et clavier du PC, sur le même
 - Une touche dont l'injection échoue ne laisse plus Ctrl, Alt, Maj ou Win
   enfoncé (#24).
 
-[Unreleased]: https://github.com/Topsic/T-l-commande-Orbitale/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/Topsic/T-l-commande-Orbitale/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/Topsic/T-l-commande-Orbitale/compare/v2.0.0...v3.0.0
 [2.0.0]: https://github.com/Topsic/T-l-commande-Orbitale/compare/v1.1.0...v2.0.0
 [1.1.0]: https://github.com/Topsic/T-l-commande-Orbitale/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Topsic/T-l-commande-Orbitale/releases/tag/v1.0.0

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbitale/connection/connection_controller.dart';
 import 'package:orbitale/gamepad/pad_status.dart';
+import 'package:orbitale/gamepad/rumble.dart';
 import 'package:orbitale/protocol/messages.dart';
 import 'package:orbitale/protocol/pairing_uri.dart';
 import 'package:orbitale/storage/known_pcs_store.dart';
@@ -160,6 +161,23 @@ void main() {
     t.container.read(padStatusProvider.notifier).clear();
     expect(t.container.read(padStatusProvider), isNull);
   });
+
+  test(
+    'a rumble from the PC reaches the gamepad at its strongest motor',
+    () async {
+      final t = setUpContainer();
+      late FakeSocket socket;
+      t.connector.willConnect(
+        '192.168.1.20',
+        () => socket = FakeSocket(reply: pairedReply),
+      );
+      await t.container.read(connectionProvider.notifier).pair(uri);
+      expect(t.container.read(rumbleProvider), 0);
+      socket.push({'t': 'rumble', 'l': 0.25, 'r': 0.75});
+      await Future<void>.delayed(Duration.zero);
+      expect(t.container.read(rumbleProvider), 0.75);
+    },
+  );
 
   test('reconnects_on_resume', () async {
     final t = setUpContainer();
