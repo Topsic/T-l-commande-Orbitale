@@ -2,6 +2,7 @@
 
 pub mod pairing;
 pub mod protocol;
+pub mod tls;
 
 /// Version de la bibliothèque (celle du workspace).
 pub fn version() -> &'static str {
