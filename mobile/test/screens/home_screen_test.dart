@@ -18,16 +18,18 @@ class FixedController extends ConnectionController {
 
   @override
   Future<void> reconnect(KnownPc pc) async => reconnected.add(pc.pcId);
+
+  void set(ConnState s) => state = s;
 }
 
-KnownPc pc(String id, String name) => KnownPc(
+KnownPc pc(String id, String name, {int day = 16}) => KnownPc(
   pcId: id,
   name: name,
   hosts: const ['192.168.1.20'],
   port: 47800,
   fingerprint: 'ab' * 32,
   deviceKey: 'k',
-  lastConnected: DateTime.utc(2026, 12, 16),
+  lastConnected: DateTime.utc(2026, 12, day),
 );
 
 Future<FixedController> pumpHome(
@@ -100,10 +102,90 @@ void main() {
     expect(find.text('Bureau'), findsNothing);
   });
 
-  testWidgets('empty_state_shows_scan_hint', (tester) async {
+  testWidgets('first launch guides in three steps', (tester) async {
     await pumpHome(tester);
-    expect(find.text("Aucun PC pour l'instant"), findsOneWidget);
-    expect(find.textContaining('scannez le QR code'), findsOneWidget);
+    expect(find.text('Reliez votre premier PC'), findsOneWidget);
+    expect(
+      find.text('Installez Télécommande Orbitale sur le PC Windows'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Connectez le téléphone au même Wi-Fi que le PC'),
+      findsOneWidget,
+    );
+    expect(find.text('Scannez le QR code affiché par le PC'), findsOneWidget);
+    expect(find.text('Scanner le QR code'), findsOneWidget);
+  });
+
+  testWidgets('the last PC used leads, with a one-tap reconnect', (
+    tester,
+  ) async {
+    final controller = await pumpHome(
+      tester,
+      pcs: [pc('a', 'Bureau', day: 2), pc('b', 'Salon', day: 15)],
+    );
+    final hero = find.byKey(const Key('last-pc'));
+    expect(
+      find.descendant(of: hero, matching: find.text('Salon')),
+      findsOneWidget,
+    );
+    expect(find.text('Autres PC'), findsOneWidget);
+    expect(
+      find.descendant(of: hero, matching: find.text('Bureau')),
+      findsNothing,
+    );
+    await tester.tap(
+      find.descendant(of: hero, matching: find.text('Reconnecter')),
+    );
+    await tester.pump();
+    expect(controller.reconnected, ['b']);
+  });
+
+  testWidgets('scanning leads only while no PC is known', (tester) async {
+    await pumpHome(tester);
+    expect(
+      find.widgetWithText(FilledButton, 'Scanner le QR code'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('with a known PC, reconnecting leads and scanning steps back', (
+    tester,
+  ) async {
+    await pumpHome(tester, pcs: [pc('a', 'Bureau')]);
+    expect(
+      find.widgetWithText(OutlinedButton, 'Scanner le QR code'),
+      findsOneWidget,
+    );
+    expect(
+      find.widgetWithText(FilledButton, 'Scanner le QR code'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('the tapped PC shows that it is connecting', (tester) async {
+    final controller = await pumpHome(
+      tester,
+      pcs: [pc('a', 'Bureau', day: 2), pc('b', 'Salon', day: 15)],
+    );
+    await tester.tap(find.text('Bureau'));
+    controller.set(const Connecting());
+    await tester.pump(const Duration(milliseconds: 100));
+    final bureauTile = find.ancestor(
+      of: find.text('Bureau'),
+      matching: find.byType(ListTile),
+    );
+    expect(
+      find.descendant(of: bureauTile, matching: find.text('Connexion…')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('last-pc')),
+        matching: find.text('Connexion…'),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('failed_state_shows_translated_error (fr)', (tester) async {

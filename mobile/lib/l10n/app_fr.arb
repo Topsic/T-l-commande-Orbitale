@@ -12,10 +12,6 @@
   "@knownPcsTitle": {
     "description": "Titre de la liste des PC déjà appairés"
   },
-  "emptyHint": "Ouvrez Télécommande Orbitale sur votre PC, puis scannez le QR code affiché.",
-  "@emptyHint": {
-    "description": "Accueil sans PC connu : quoi faire"
-  },
   "connecting": "Connexion…",
   "@connecting": {
     "description": "Connexion en cours"
@@ -115,10 +111,6 @@
   "@languageSystem": {
     "description": "Suivre la langue du système"
   },
-  "touchpadHint": "Glissez pour déplacer le curseur\nTouchez pour cliquer · deux doigts pour le clic droit et le défilement\nTouchez deux fois en gardant le doigt pour glisser-déposer",
-  "@touchpadHint": {
-    "description": "Aide affichée sur le pavé tactile"
-  },
   "keyboard": "Clavier",
   "@keyboard": {
     "description": "Bouton qui ouvre le panneau clavier"
@@ -203,7 +195,7 @@
   "@openSourceLicenses": {
     "description": "Lien vers les licences des bibliothèques utilisées"
   },
-  "emptyTitle": "Aucun PC pour l'instant",
+  "emptyTitle": "Reliez votre premier PC",
   "@emptyTitle": {
     "description": "Titre de l'accueil sans PC connu"
   },
@@ -549,5 +541,57 @@
   "customLongPressHint": "Appui long sur un raccourci personnel pour le modifier.",
   "@customLongPressHint": {
     "description": "Aide sous la liste des raccourcis"
+  },
+  "modeMouse": "Souris",
+  "@modeMouse": {
+    "description": "Barre des modes sous le pavé : revenir au pavé tactile (souris)."
+  },
+  "firstStepInstall": "Installez Télécommande Orbitale sur le PC Windows",
+  "@firstStepInstall": {
+    "description": "Premier lancement, étape 1 sur 3"
+  },
+  "firstStepWifi": "Connectez le téléphone au même Wi-Fi que le PC",
+  "@firstStepWifi": {
+    "description": "Premier lancement, étape 2 sur 3"
+  },
+  "firstStepScan": "Scannez le QR code affiché par le PC",
+  "@firstStepScan": {
+    "description": "Premier lancement, étape 3 sur 3"
+  },
+  "reconnect": "Reconnecter",
+  "@reconnect": {
+    "description": "Bouton de la carte du dernier PC utilisé"
+  },
+  "otherPcs": "Autres PC",
+  "@otherPcs": {
+    "description": "Titre de la liste des autres PC connus, sous la carte du dernier"
+  },
+  "gesturesTitle": "Les gestes du pavé",
+  "@gesturesTitle": {
+    "description": "Titre du guide des gestes, affiché la première fois sur le pavé"
+  },
+  "gestureMove": "Glisser un doigt : le curseur suit",
+  "@gestureMove": {
+    "description": "Geste : déplacer le curseur"
+  },
+  "gestureTap": "Toucher : clic gauche",
+  "@gestureTap": {
+    "description": "Geste : clic gauche"
+  },
+  "gestureTwoFingers": "Deux doigts : toucher pour le clic droit, glisser pour défiler",
+  "@gestureTwoFingers": {
+    "description": "Geste : clic droit et défilement"
+  },
+  "gestureDrag": "Toucher deux fois et garder le doigt : glisser-déposer",
+  "@gestureDrag": {
+    "description": "Geste : glisser-déposer"
+  },
+  "gesturesDone": "Compris",
+  "@gesturesDone": {
+    "description": "Ferme le guide des gestes pour de bon"
+  },
+  "gesturesReplay": "Revoir les gestes du pavé",
+  "@gesturesReplay": {
+    "description": "Réglages : rouvrir le guide des gestes"
   }
 }

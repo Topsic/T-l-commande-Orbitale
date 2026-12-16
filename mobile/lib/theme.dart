@@ -210,6 +210,12 @@ extension PaletteOf on BuildContext {
       Theme.of(this).extension<OrbitalePalette>() ?? paletteOf(ThemeId.orbit);
 }
 
+/// Police des titres : large et ronde, comme une orbite.
+const displayFont = 'Unbounded';
+
+/// Police du texte courant.
+const bodyFont = 'Onest';
+
 /// Thème de l'app. Les couleurs sont posées une à une : une palette générée
 /// depuis une graine donnait des surfaces lavande.
 ThemeData orbitaleTheme({ThemeId id = ThemeId.orbit, Color? accent}) {
@@ -247,15 +253,26 @@ ThemeData orbitaleTheme({ThemeId id = ThemeId.orbit, Color? accent}) {
 
   final base = ThemeData(
     colorScheme: scheme,
+    fontFamily: bodyFont,
     scaffoldBackgroundColor: p.background,
     useMaterial3: true,
     extensions: [p],
   );
   final text = base.textTheme;
+  TextStyle? display(TextStyle? s, {double? size}) => s?.copyWith(
+    fontFamily: displayFont,
+    fontWeight: FontWeight.w500,
+    fontSize: size,
+    letterSpacing: -0.2,
+    height: 1.2,
+  );
 
   return base.copyWith(
     textTheme: text.copyWith(
-      titleLarge: text.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+      displaySmall: display(text.displaySmall, size: 32),
+      headlineMedium: display(text.headlineMedium, size: 26),
+      headlineSmall: display(text.headlineSmall, size: 22),
+      titleLarge: display(text.titleLarge, size: 19),
       titleMedium: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
       titleSmall: text.titleSmall?.copyWith(
         color: p.muted,
@@ -267,15 +284,23 @@ ThemeData orbitaleTheme({ThemeId id = ThemeId.orbit, Color? accent}) {
       foregroundColor: p.text,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
-      titleTextStyle: text.titleLarge?.copyWith(
-        fontSize: 19,
-        fontWeight: FontWeight.w600,
-        color: p.text,
-      ),
+      titleTextStyle: display(
+        text.titleLarge,
+        size: 17,
+      )?.copyWith(color: p.text),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: Size.fromHeight(56),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        textStyle: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: Size.fromHeight(56),
+        foregroundColor: p.text,
+        side: BorderSide(color: p.outline),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         textStyle: text.titleMedium?.copyWith(fontWeight: FontWeight.w600),
       ),

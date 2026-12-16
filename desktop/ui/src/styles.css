@@ -1,3 +1,33 @@
+/* Polices de l'appli (licence OFL, voir fonts/OFL-*.txt). */
+@font-face {
+  font-family: "Onest";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/onest-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Onest";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("./fonts/onest-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Unbounded";
+  font-weight: 500;
+  font-display: swap;
+  src: url("./fonts/unbounded-500-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Unbounded";
+  font-weight: 500;
+  font-display: swap;
+  src: url("./fonts/unbounded-500-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
 :root {
   color-scheme: dark;
   --bg: #070a1a;
@@ -11,7 +41,8 @@
   --danger: #ff7a8c;
   --raised-high: #131a3e;
   --outline: #3a4578;
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --display: "Unbounded", "Segoe UI Variable Display", "Segoe UI", sans-serif;
+  font-family: "Onest", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.45;
   accent-color: var(--accent);
@@ -23,12 +54,18 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--bg);
+  /* Le même ciel que sur le téléphone : deux trames d'étoiles décalées. */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='311' height='311' fill='%23e6eaff'%3E%3Ccircle cx=%22100.7%22 cy=%2246.9%22 r=%220.68%22 fill-opacity=%220.19%22/%3E%3Ccircle cx=%22166.7%22 cy=%22113.7%22 r=%220.40%22 fill-opacity=%220.43%22/%3E%3Ccircle cx=%2211.7%22 cy=%22134.9%22 r=%220.40%22 fill-opacity=%220.20%22/%3E%3Ccircle cx=%22132.0%22 cy=%22257.2%22 r=%220.40%22 fill-opacity=%220.27%22/%3E%3Ccircle cx=%22195.1%22 cy=%22294.7%22 r=%220.59%22 fill-opacity=%220.37%22/%3E%3Ccircle cx=%22303.6%22 cy=%2214.5%22 r=%221.03%22 fill-opacity=%220.31%22/%3E%3Ccircle cx=%2244.9%22 cy=%2236.6%22 r=%220.43%22 fill-opacity=%220.60%22/%3E%3Ccircle cx=%2256.2%22 cy=%22180.9%22 r=%220.66%22 fill-opacity=%220.35%22/%3E%3Ccircle cx=%22170.3%22 cy=%2219.5%22 r=%220.40%22 fill-opacity=%220.26%22/%3E%3Ccircle cx=%22211.6%22 cy=%22133.0%22 r=%220.43%22 fill-opacity=%220.47%22/%3E%3Ccircle cx=%22140.9%22 cy=%2293.2%22 r=%220.90%22 fill-opacity=%220.53%22/%3E%3Ccircle cx=%2275.9%22 cy=%22178.6%22 r=%220.54%22 fill-opacity=%220.63%22/%3E%3Ccircle cx=%22226.9%22 cy=%2289.5%22 r=%221.34%22 fill-opacity=%220.21%22/%3E%3Ccircle cx=%22130.0%22 cy=%22235.5%22 r=%220.40%22 fill-opacity=%220.42%22/%3E%3Ccircle cx=%2212.2%22 cy=%22207.8%22 r=%220.85%22 fill-opacity=%220.47%22/%3E%3Ccircle cx=%22272.3%22 cy=%2297.6%22 r=%220.74%22 fill-opacity=%220.48%22/%3E%3Ccircle cx=%22180.3%22 cy=%22141.9%22 r=%220.99%22 fill-opacity=%220.67%22/%3E%3Ccircle cx=%22147.4%22 cy=%22206.6%22 r=%220.40%22 fill-opacity=%220.54%22/%3E%3Ccircle cx=%22201.3%22 cy=%22308.9%22 r=%220.96%22 fill-opacity=%220.31%22/%3E%3Ccircle cx=%22120.0%22 cy=%22208.0%22 r=%220.40%22 fill-opacity=%220.40%22/%3E%3Ccircle cx=%2252.3%22 cy=%2236.4%22 r=%220.40%22 fill-opacity=%220.57%22/%3E%3Ccircle cx=%2240.2%22 cy=%2277.0%22 r=%220.46%22 fill-opacity=%220.63%22/%3E%3Ccircle cx=%2225.1%22 cy=%22139.7%22 r=%220.57%22 fill-opacity=%220.64%22/%3E%3Ccircle cx=%22254.8%22 cy=%22268.7%22 r=%220.42%22 fill-opacity=%220.38%22/%3E%3Ccircle cx=%22111.6%22 cy=%22275.0%22 r=%221.28%22 fill-opacity=%220.23%22/%3E%3Ccircle cx=%2254.8%22 cy=%2272.1%22 r=%220.41%22 fill-opacity=%220.42%22/%3E%3Ccircle cx=%22183.2%22 cy=%2281.7%22 r=%220.40%22 fill-opacity=%220.38%22/%3E%3Ccircle cx=%22114.8%22 cy=%22176.1%22 r=%221.27%22 fill-opacity=%220.53%22/%3E%3Ccircle cx=%22160.3%22 cy=%22192.1%22 r=%220.71%22 fill-opacity=%220.18%22/%3E%3Ccircle cx=%22279.8%22 cy=%22242.6%22 r=%221.07%22 fill-opacity=%220.59%22/%3E%3Ccircle cx=%22122.0%22 cy=%22124.1%22 r=%220.40%22 fill-opacity=%220.50%22/%3E%3Ccircle cx=%2219.4%22 cy=%2220.9%22 r=%220.41%22 fill-opacity=%220.24%22/%3E%3Ccircle cx=%22105.8%22 cy=%2216.4%22 r=%220.40%22 fill-opacity=%220.23%22/%3E%3Ccircle cx=%2231.6%22 cy=%22113.1%22 r=%220.40%22 fill-opacity=%220.63%22/%3E%3Ccircle cx=%22191.0%22 cy=%2246.2%22 r=%220.42%22 fill-opacity=%220.34%22/%3E%3Ccircle cx=%22113.3%22 cy=%2238.2%22 r=%221.01%22 fill-opacity=%220.70%22/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='197' height='197' fill='%23e6eaff'%3E%3Ccircle cx=%2289.1%22 cy=%22110.3%22 r=%221.19%22 fill-opacity=%220.41%22/%3E%3Ccircle cx=%22100.0%22 cy=%22115.7%22 r=%220.41%22 fill-opacity=%220.43%22/%3E%3Ccircle cx=%22124.1%22 cy=%22156.2%22 r=%220.40%22 fill-opacity=%220.32%22/%3E%3Ccircle cx=%2217.9%22 cy=%22159.5%22 r=%220.73%22 fill-opacity=%220.17%22/%3E%3Ccircle cx=%22193.5%22 cy=%22190.1%22 r=%220.68%22 fill-opacity=%220.49%22/%3E%3Ccircle cx=%2231.0%22 cy=%223.0%22 r=%220.55%22 fill-opacity=%220.18%22/%3E%3Ccircle cx=%2237.5%22 cy=%2247.7%22 r=%220.40%22 fill-opacity=%220.41%22/%3E%3Ccircle cx=%2286.8%22 cy=%22166.0%22 r=%220.54%22 fill-opacity=%220.50%22/%3E%3Ccircle cx=%2298.5%22 cy=%22130.5%22 r=%220.50%22 fill-opacity=%220.30%22/%3E%3Ccircle cx=%22196.5%22 cy=%22196.2%22 r=%220.99%22 fill-opacity=%220.54%22/%3E%3Ccircle cx=%2262.1%22 cy=%2245.2%22 r=%220.42%22 fill-opacity=%220.19%22/%3E%3Ccircle cx=%22151.0%22 cy=%2278.9%22 r=%221.01%22 fill-opacity=%220.36%22/%3E%3C/svg%3E"),
+    var(--bg);
   color: var(--text);
   /* Fenêtre d'appli, pas une page : pas de sélection accidentelle. */
   user-select: none;
   cursor: default;
 }
+
+:root[data-theme="light"] body { background: var(--bg); }
 
 ::selection { background: color-mix(in srgb, var(--accent-deep) 55%, transparent); color: var(--text); }
 
@@ -49,7 +86,7 @@ p, h1, h2, ul { margin: 0; }
 
 /* En-tête */
 .top { display: flex; align-items: center; gap: 10px; }
-.top h1 { font-size: 15px; font-weight: 600; letter-spacing: 0.01em; }
+.top h1 { font-family: var(--display); font-size: 14px; font-weight: 500; letter-spacing: -0.01em; }
 .mark { width: 22px; height: 22px; flex: none; }
 .mark ellipse { fill: none; stroke: var(--muted); stroke-width: 1.4; opacity: 0.7; }
 .mark .planet { fill: var(--accent-deep); }
@@ -101,8 +138,38 @@ p, h1, h2, ul { margin: 0; }
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
+/* Le code tourne dans son orbite, comme la planète du logo. */
+.qr-orbit {
+  position: relative;
+  margin-top: 22px;
+  padding: 10px 0;
+}
+.qr-orbit::before,
+.qr-orbit::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 336px;
+  height: 118px;
+  margin: -59px 0 0 -168px;
+  border-radius: 50%;
+  transform: rotate(-24deg);
+  pointer-events: none;
+}
+.qr-orbit::before {
+  z-index: -1;
+  border: 1.5px solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.qr-orbit::after {
+  /* Le soleil, posé sur l'orbite, devant le code. */
+  width: 346px;
+  height: 128px;
+  margin: -64px 0 0 -173px;
+  background: radial-gradient(circle at calc(100% - 5px) 50%, var(--sun) 0 4.5px, transparent 5.5px);
+}
+
 .qr {
-  margin-top: 14px;
   width: 264px;
   height: 264px;
   padding: 12px;
@@ -117,7 +184,15 @@ p, h1, h2, ul { margin: 0; }
 .qr.stale { opacity: 0.35; }
 .qr-wait, .qr-error { color: #4a5174; font-size: 13px; text-align: center; padding: 16px; }
 
-.pc-name { margin-top: 14px; font-size: 17px; font-weight: 600; }
+.pc-name {
+  margin-top: 12px;
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
 
 .address {
   margin-top: 2px;
