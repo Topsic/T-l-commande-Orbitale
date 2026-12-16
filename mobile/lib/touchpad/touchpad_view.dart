@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/services.dart' show HapticFeedback;
 import 'package:material_ui/material_ui.dart';
 
 import '../protocol/messages.dart';
+import '../screens/star_field.dart';
 import 'gesture_interpreter.dart';
 import 'motion_accumulator.dart';
 
@@ -121,6 +124,10 @@ class _TouchpadViewState extends State<TouchpadView>
         child: Stack(
           fit: StackFit.expand,
           children: [
+            const ClipRRect(
+              borderRadius: BorderRadius.all(Radius.circular(24)),
+              child: StarField(intensity: 0.55),
+            ),
             Center(
               child: AnimatedOpacity(
                 opacity: _touches.isEmpty ? 1 : 0,
@@ -144,17 +151,11 @@ class _TouchpadViewState extends State<TouchpadView>
                 left: p.dx - _dotRadius,
                 top: p.dy - _dotRadius,
                 child: IgnorePointer(
-                  child: Container(
+                  child: SizedBox.square(
                     key: const Key('touch-dot'),
-                    width: _dotRadius * 2,
-                    height: _dotRadius * 2,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: scheme.primary.withValues(alpha: 0.12),
-                      border: Border.all(
-                        color: scheme.primary.withValues(alpha: 0.55),
-                        width: 1.5,
-                      ),
+                    dimension: _dotRadius * 2,
+                    child: CustomPaint(
+                      painter: _TouchOrbitPainter(scheme.primary),
                     ),
                   ),
                 ),
@@ -166,5 +167,35 @@ class _TouchpadViewState extends State<TouchpadView>
   }
 }
 
-/// Rayon du cercle affiché sous un doigt, à peu près la taille d'un pouce.
+/// Rayon du repère affiché sous un doigt, à peu près la taille d'un pouce.
 const _dotRadius = 26.0;
+
+/// Repère sous le doigt : une planète et son orbite inclinée, comme le logo.
+class _TouchOrbitPainter extends CustomPainter {
+  const _TouchOrbitPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide / 2;
+    canvas
+      ..drawCircle(c, r * 0.62, Paint()..color = color.withValues(alpha: 0.1))
+      ..save()
+      ..translate(c.dx, c.dy)
+      ..rotate(-24 * math.pi / 180)
+      ..drawOval(
+        Rect.fromCenter(center: Offset.zero, width: r * 2, height: r * 0.9),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..color = color.withValues(alpha: 0.6),
+      )
+      ..restore()
+      ..drawCircle(c, r * 0.22, Paint()..color = color.withValues(alpha: 0.9));
+  }
+
+  @override
+  bool shouldRepaint(_TouchOrbitPainter old) => old.color != color;
+}

@@ -70,4 +70,20 @@ void main() {
     expect(themeIdFrom('nope'), ThemeId.orbit);
     expect(themeIdFrom(null), ThemeId.orbit);
   });
+
+  test(
+    'text uses the bundled faces: Unbounded for titles, Onest elsewhere',
+    () {
+      final t = orbitaleTheme().textTheme;
+      expect(t.bodyLarge!.fontFamily, 'Onest');
+      expect(t.labelLarge!.fontFamily, 'Onest');
+      expect(t.titleMedium!.fontFamily, 'Onest');
+      expect(t.headlineSmall!.fontFamily, 'Unbounded');
+      expect(t.titleLarge!.fontFamily, 'Unbounded');
+      expect(
+        orbitaleTheme().appBarTheme.titleTextStyle!.fontFamily,
+        'Unbounded',
+      );
+    },
+  );
 }
