@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbitale/app.dart';
 import 'package:orbitale/connection/connection_controller.dart';
+import 'package:orbitale/gamepad/gamepad_screen.dart';
 import 'package:orbitale/protocol/messages.dart';
 import 'package:orbitale/screens/remote_screen.dart';
 import 'package:orbitale/storage/known_pcs_store.dart';
@@ -179,5 +180,18 @@ void main() {
         'a': 'press',
       },
     ]);
+  });
+
+  testWidgets('the gamepad button opens the gamepad', (tester) async {
+    final c = await pumpApp(tester, const Idle());
+    c.set(const Connected('Bureau'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Manette'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GamepadScreen), findsOneWidget);
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RemoteScreen), findsOneWidget);
+    expect(c.sent.last, {'t': 'padEnd'});
   });
 }

@@ -123,6 +123,43 @@ final class ThemeMsg extends ClientMessage {
   Map<String, Object?> toJson() => {'t': 'theme', 'id': id, 'accent': ?accent};
 }
 
+/// État de la manette (v2) : boutons en bits XInput, sticks dans [-1, 1]
+/// (haut positif), gâchettes dans [0, 1].
+final class PadMsg extends ClientMessage {
+  const PadMsg({
+    required this.buttons,
+    required this.lx,
+    required this.ly,
+    required this.rx,
+    required this.ry,
+    required this.lt,
+    required this.rt,
+  });
+
+  final int buttons;
+  final double lx, ly, rx, ry, lt, rt;
+
+  @override
+  Map<String, Object?> toJson() => {
+    't': 'pad',
+    'b': buttons,
+    'lx': lx,
+    'ly': ly,
+    'rx': rx,
+    'ry': ry,
+    'lt': lt,
+    'rt': rt,
+  };
+}
+
+/// L'écran manette se ferme (v2).
+final class PadEndMsg extends ClientMessage {
+  const PadEndMsg();
+
+  @override
+  Map<String, Object?> toJson() => {'t': 'padEnd'};
+}
+
 final class PingMsg extends ClientMessage {
   const PingMsg();
 
@@ -160,6 +197,7 @@ sealed class ServerMessage {
       }(),
       'welcome' => const WelcomeMsg(),
       'error' => ErrorMsg(field<String>(json, 'code')),
+      'padStatus' => PadStatusMsg(field<String>(json, 'state')),
       'ping' => const ServerPing(),
       'pong' => const ServerPong(),
       _ => throw FormatException('message inconnu', json),
@@ -187,6 +225,14 @@ final class ErrorMsg extends ServerMessage {
   const ErrorMsg(this.code);
 
   final String code;
+}
+
+/// La manette n'a pas pu être branchée sur le PC (v2).
+final class PadStatusMsg extends ServerMessage {
+  const PadStatusMsg(this.state);
+
+  /// `no_driver` ou `failed`.
+  final String state;
 }
 
 final class ServerPing extends ServerMessage {
