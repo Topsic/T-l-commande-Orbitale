@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../connection/connection_controller.dart';
+import '../gamepad/gamepad_screen.dart';
 import '../keyboard/keyboard_panel.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../settings/settings.dart';
@@ -80,6 +81,13 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
               )
             : null,
         actions: [
+          IconButton(
+            tooltip: l10n.gamepad,
+            icon: const Icon(Icons.sports_esports_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const GamepadScreen()),
+            ),
+          ),
           IconButton(
             tooltip: l10n.keyboard,
             isSelected: _keyboardOpen,

@@ -30,3 +30,6 @@ enigo = "0.5"
 
 [dev-dependencies]
 tempfile = "3"
+
+[target."cfg(windows)".dependencies]
+vigem-client = "0.1.4"

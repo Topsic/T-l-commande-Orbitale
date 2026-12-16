@@ -124,5 +124,56 @@
       "mods": [],
       "a": "press"
     }
+  },
+  {
+    "name": "pad_axis_out_of_range",
+    "json": {
+      "t": "pad",
+      "b": 0,
+      "lx": 1.5,
+      "ly": 0,
+      "rx": 0,
+      "ry": 0,
+      "lt": 0,
+      "rt": 0
+    }
+  },
+  {
+    "name": "pad_trigger_negative",
+    "json": {
+      "t": "pad",
+      "b": 0,
+      "lx": 0,
+      "ly": 0,
+      "rx": 0,
+      "ry": 0,
+      "lt": -0.1,
+      "rt": 0
+    }
+  },
+  {
+    "name": "pad_unknown_button",
+    "json": {
+      "t": "pad",
+      "b": 2048,
+      "lx": 0,
+      "ly": 0,
+      "rx": 0,
+      "ry": 0,
+      "lt": 0,
+      "rt": 0
+    }
+  },
+  {
+    "name": "pad_missing_axis",
+    "json": {
+      "t": "pad",
+      "b": 0,
+      "lx": 0,
+      "ly": 0,
+      "rx": 0,
+      "lt": 0,
+      "rt": 0
+    }
   }
 ]

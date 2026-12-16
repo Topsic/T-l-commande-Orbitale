@@ -5,6 +5,6 @@ pub mod messages;
 
 pub use keys::{BtnAction, KeyAction, KeyName, Modifier, MouseBtn};
 pub use messages::{
-    parse_client, ClientMsg, DeviceInfo, ErrorCode, PcInfo, ProtocolError, ServerMsg,
+    parse_client, ClientMsg, DeviceInfo, ErrorCode, PadStatus, PcInfo, ProtocolError, ServerMsg,
     MIN_PROTO_VERSION, PROTO_VERSION,
 };

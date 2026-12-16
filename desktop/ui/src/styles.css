@@ -69,6 +69,7 @@ p, h1, h2, ul { margin: 0; }
 }
 .banner strong { color: var(--sun); font-weight: 600; }
 .banner[hidden] { display: none; }
+.selectable-text { user-select: text; }
 
 /* Appairage */
 .pairing {

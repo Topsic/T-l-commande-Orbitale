@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:orbitale/gamepad/pad_state.dart';
 import 'package:orbitale/protocol/messages.dart';
 
 import 'fixtures.dart';
@@ -35,6 +36,15 @@ final Map<String, ClientMessage> _dartEquivalents = {
   'key_meta_d': const KeyMsg('d', [Modifier.meta], KeyAction.press),
   'theme': const ThemeMsg('nebula', accent: '#a78bfa'),
   'theme_default_accent': const ThemeMsg('orbit'),
+  'pad': const PadState(
+    buttons: PadButton.a | PadButton.up,
+    lx: 0.5,
+    ly: -1,
+    ry: 1,
+    rt: 1,
+  ).toMessage(),
+  'pad_rest': PadState.rest.toMessage(),
+  'pad_end': const PadEndMsg(),
 };
 
 void main() {
@@ -77,6 +87,14 @@ void main() {
       expect(m, isA<PairedMsg>());
       m as PairedMsg;
       expect((m.deviceKey, m.pcId, m.pcName), (_key, 'pc-1', 'Bureau'));
+    });
+
+    test('padStatus exposes its state', () {
+      final m = ServerMessage.fromJson({
+        't': 'padStatus',
+        'state': 'no_driver',
+      });
+      expect((m as PadStatusMsg).state, 'no_driver');
     });
 
     test('error exposes its code', () {

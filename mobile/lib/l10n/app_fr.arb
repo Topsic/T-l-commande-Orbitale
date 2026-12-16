@@ -421,5 +421,45 @@
         "type": "int"
       }
     }
+  },
+  "gamepad": "Manette",
+  "@gamepad": {
+    "description": "Bouton qui ouvre l'écran manette"
+  },
+  "gamepadClose": "Retour",
+  "@gamepadClose": {
+    "description": "Bouton qui quitte l'écran manette"
+  },
+  "dpadUp": "Haut",
+  "@dpadUp": {
+    "description": "Croix directionnelle"
+  },
+  "dpadDown": "Bas",
+  "@dpadDown": {
+    "description": "Croix directionnelle"
+  },
+  "dpadLeft": "Gauche",
+  "@dpadLeft": {
+    "description": "Croix directionnelle"
+  },
+  "dpadRight": "Droite",
+  "@dpadRight": {
+    "description": "Croix directionnelle"
+  },
+  "leftStick": "Stick gauche",
+  "@leftStick": {
+    "description": "Lecteur d'écran"
+  },
+  "rightStick": "Stick droit",
+  "@rightStick": {
+    "description": "Lecteur d'écran"
+  },
+  "padNoDriver": "La manette a besoin du pilote ViGEmBus sur le PC. La fenêtre Orbitale du PC indique où le trouver.",
+  "@padNoDriver": {
+    "description": "Le PC n'a pas le pilote de manette"
+  },
+  "padFailed": "Le PC n'a pas pu brancher la manette. Revenez en arrière puis rouvrez la manette.",
+  "@padFailed": {
+    "description": "Échec du branchement de la manette"
   }
 }

@@ -104,5 +104,15 @@
   "shortcutsTitle": "Shortcuts",
   "shortcutsHint": "Check the ones to show, drag to reorder.",
   "shortcutsReset": "Defaults",
-  "shortcutsCount": "{count, plural, =0{None shown} =1{1 shown} other{{count} shown}}"
+  "shortcutsCount": "{count, plural, =0{None shown} =1{1 shown} other{{count} shown}}",
+  "gamepad": "Gamepad",
+  "gamepadClose": "Back",
+  "dpadUp": "Up",
+  "dpadDown": "Down",
+  "dpadLeft": "Left",
+  "dpadRight": "Right",
+  "leftStick": "Left stick",
+  "rightStick": "Right stick",
+  "padNoDriver": "The gamepad needs the ViGEmBus driver on the PC. The Orbitale window on the PC shows where to get it.",
+  "padFailed": "The PC could not plug in the gamepad. Go back, then open the gamepad again."
 }

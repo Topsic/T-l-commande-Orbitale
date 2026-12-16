@@ -6,6 +6,7 @@ use std::time::Duration;
 
 use futures_util::{SinkExt, StreamExt};
 use orbitale_core::client::{connect_pinned, PhoneSocket};
+use orbitale_core::input::gamepad::{FakePads, PadCall, PadReport};
 use orbitale_core::pairing::{DeviceStore, PairingManager};
 use orbitale_core::protocol::{DeviceInfo, PcInfo};
 use orbitale_core::server::{start, InputCommand, ServerConfig, ServerEvent, ServerHandle};
@@ -22,10 +23,15 @@ struct Harness {
     pairing: Arc<Mutex<PairingManager>>,
     input: mpsc::Receiver<InputCommand>,
     events: mpsc::Receiver<ServerEvent>,
+    pads: FakePads,
 }
 
 impl Harness {
     async fn new() -> Self {
+        Self::with_pads(FakePads::working()).await
+    }
+
+    async fn with_pads(pads: FakePads) -> Self {
         let dir = tempfile::tempdir().unwrap();
         let id = load_or_create_identity(dir.path()).unwrap();
         let store = DeviceStore::open(dir.path().join("appareils.json"));
@@ -49,6 +55,7 @@ impl Harness {
             pairing.clone(),
             in_tx,
             ev_tx,
+            Arc::new(pads.clone()),
         )
         .await
         .unwrap();
@@ -59,7 +66,37 @@ impl Harness {
             pairing,
             input,
             events,
+            pads,
         }
+    }
+
+    /// Attend que la manette factice ait reçu `n` appels.
+    async fn pad_calls(&self, n: usize) -> Vec<PadCall> {
+        for _ in 0..200 {
+            let log = self.pads.log();
+            if log.len() >= n {
+                return log;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+        panic!("manette : {:?}, {n} appels attendus", self.pads.log());
+    }
+
+    /// Téléphone connecté et authentifié, événement `Connected` consommé.
+    async fn connected(&mut self) -> PhoneSocket {
+        let key = self.pre_paired_key("a");
+        let mut ws = self.connect().await;
+        send(
+            &mut ws,
+            json!({"t": "hello", "deviceId": "a", "deviceKey": key, "proto": 2}),
+        )
+        .await;
+        recv(&mut ws).await.unwrap();
+        assert!(matches!(
+            self.next_event().await,
+            ServerEvent::Connected { .. }
+        ));
+        ws
     }
 
     fn addr(&self) -> SocketAddr {
@@ -421,4 +458,72 @@ async fn kick_of_another_device_does_nothing() {
     assert!(!h.handle.kick("b"));
     send(&mut ws, json!({"t": "ping"})).await;
     assert_eq!(recv(&mut ws).await.unwrap(), json!({"t": "pong"}));
+}
+
+fn pad_msg(b: u16, lx: f32) -> Value {
+    json!({"t": "pad", "b": b, "lx": lx, "ly": 0, "rx": 0, "ry": 0, "lt": 0, "rt": 1})
+}
+
+#[tokio::test]
+async fn first_pad_frame_plugs_a_controller_then_updates_it() {
+    let mut h = Harness::new().await;
+    let mut ws = h.connected().await;
+    send(&mut ws, pad_msg(0x1000, 1.0)).await;
+    send(&mut ws, pad_msg(0, 0.0)).await;
+    let calls = h.pad_calls(3).await;
+    assert_eq!(calls[0], PadCall::Plugged);
+    assert_eq!(
+        calls[1],
+        PadCall::Update(PadReport {
+            buttons: 0x1000,
+            lx: 32767,
+            ly: 0,
+            rx: 0,
+            ry: 0,
+            lt: 0,
+            rt: 255,
+        })
+    );
+    assert!(matches!(calls[2], PadCall::Update(r) if r.buttons == 0));
+}
+
+#[tokio::test]
+async fn pad_end_unplugs_the_controller() {
+    let mut h = Harness::new().await;
+    let mut ws = h.connected().await;
+    send(&mut ws, pad_msg(0, 0.0)).await;
+    send(&mut ws, json!({"t": "padEnd"})).await;
+    assert_eq!(h.pad_calls(3).await[2], PadCall::Unplugged);
+}
+
+#[tokio::test]
+async fn closing_the_session_unplugs_the_controller() {
+    let mut h = Harness::new().await;
+    let mut ws = h.connected().await;
+    send(&mut ws, pad_msg(0, 0.0)).await;
+    h.pad_calls(2).await;
+    ws.close(None).await.unwrap();
+    assert_eq!(h.pad_calls(3).await[2], PadCall::Unplugged);
+}
+
+#[tokio::test]
+async fn missing_driver_is_reported_once() {
+    let mut h = Harness::with_pads(FakePads::no_driver()).await;
+    let mut ws = h.connected().await;
+    for _ in 0..3 {
+        send(&mut ws, pad_msg(0, 0.0)).await;
+    }
+    send(&mut ws, json!({"t": "ping"})).await;
+    assert_eq!(
+        recv(&mut ws).await.unwrap(),
+        json!({"t": "padStatus", "state": "no_driver"})
+    );
+    assert_eq!(recv(&mut ws).await.unwrap(), json!({"t": "pong"}));
+    assert_eq!(
+        h.next_event().await,
+        ServerEvent::PadUnavailable {
+            status: orbitale_core::protocol::PadStatus::NoDriver
+        }
+    );
+    assert_eq!(h.pads.log(), vec![PadCall::PlugFailed]);
 }

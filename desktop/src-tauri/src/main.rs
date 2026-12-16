@@ -100,6 +100,7 @@ fn relay(app: AppHandle, mut events: tokio::sync::mpsc::Receiver<ServerEvent>) {
                         },
                     )
                 }
+                ServerEvent::PadUnavailable { status } => app.emit("pad-unavailable", status),
                 ServerEvent::Theme { .. } => unreachable!("traité plus haut"),
             };
         }

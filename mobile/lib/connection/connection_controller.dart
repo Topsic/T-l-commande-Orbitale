@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../gamepad/pad_status.dart';
 import '../protocol/messages.dart';
 import '../protocol/pairing_uri.dart';
 import '../storage/device_identity.dart';
@@ -300,6 +301,8 @@ class ConnectionController extends Notifier<ConnState> {
         _socket?.send(jsonEncode(const PongMsg().toJson()));
       case ErrorMsg(:final code):
         unawaited(_fail(code));
+      case PadStatusMsg(:final state):
+        ref.read(padStatusProvider.notifier).report(state);
       case PairedMsg() || WelcomeMsg() || ServerPong():
         break;
     }

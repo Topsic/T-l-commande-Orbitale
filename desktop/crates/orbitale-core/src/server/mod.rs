@@ -12,9 +12,10 @@ use tokio::sync::mpsc;
 use tokio_rustls::TlsAcceptor;
 use tokio_util::sync::CancellationToken;
 
+use crate::input::gamepad::PadBackend;
 use crate::net::{bind_with_fallback, DEFAULT_PORT, LAST_FALLBACK_PORT};
 use crate::pairing::{PairingManager, RateLimiter};
-use crate::protocol::{BtnAction, KeyAction, KeyName, Modifier, MouseBtn, PcInfo};
+use crate::protocol::{BtnAction, KeyAction, KeyName, Modifier, MouseBtn, PadStatus, PcInfo};
 
 /// Taille maximale d'un message ou d'une trame WebSocket.
 pub const MAX_FRAME_BYTES: usize = 16 * 1024;
@@ -94,6 +95,10 @@ pub enum ServerEvent {
         id: String,
         accent: Option<String>,
     },
+    /// La manette virtuelle n'a pas pu être branchée.
+    PadUnavailable {
+        status: PadStatus,
+    },
 }
 
 /// Serveur démarré ; il s'arrête quand la poignée est abandonnée.
@@ -146,6 +151,7 @@ struct Shared {
     limiter: Mutex<RateLimiter>,
     input: mpsc::Sender<InputCommand>,
     events: mpsc::Sender<ServerEvent>,
+    pads: Arc<dyn PadBackend>,
     active: Mutex<Option<Active>>,
     next_session: AtomicU64,
 }
@@ -164,6 +170,7 @@ pub async fn start(
     pairing: Arc<Mutex<PairingManager>>,
     input: mpsc::Sender<InputCommand>,
     events: mpsc::Sender<ServerEvent>,
+    pads: Arc<dyn PadBackend>,
 ) -> anyhow::Result<ServerHandle> {
     let (listener, port) = bind_with_fallback(cfg.bind, cfg.port_range.0, cfg.port_range.1).await?;
     let shutdown = CancellationToken::new();
@@ -173,6 +180,7 @@ pub async fn start(
         limiter: Mutex::new(RateLimiter::default()),
         input,
         events,
+        pads,
         active: Mutex::new(None),
         next_session: AtomicU64::new(1),
     });
