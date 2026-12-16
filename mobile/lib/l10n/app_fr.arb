@@ -122,5 +122,45 @@
   "touchpadHint": "Glissez pour déplacer le curseur\nTouchez pour cliquer · deux doigts pour le clic droit et le défilement\nTouchez deux fois en gardant le doigt pour glisser-déposer",
   "@touchpadHint": {
     "description": "Aide affichée sur le pavé tactile"
+  },
+  "keyboard": "Clavier",
+  "@keyboard": {
+    "description": "Bouton qui ouvre le panneau clavier"
+  },
+  "keyShift": "Maj",
+  "@keyShift": {
+    "description": "Touche Maj (Shift)"
+  },
+  "keyEscape": "Échap",
+  "@keyEscape": {
+    "description": "Touche Échap"
+  },
+  "keyEnter": "Entrée",
+  "@keyEnter": {
+    "description": "Touche Entrée"
+  },
+  "keyBackspace": "Retour arrière",
+  "@keyBackspace": {
+    "description": "Touche retour arrière"
+  },
+  "keyDelete": "Suppr",
+  "@keyDelete": {
+    "description": "Touche Suppr"
+  },
+  "keyLeft": "Gauche",
+  "@keyLeft": {
+    "description": "Flèche gauche"
+  },
+  "keyUp": "Haut",
+  "@keyUp": {
+    "description": "Flèche haut"
+  },
+  "keyDown": "Bas",
+  "@keyDown": {
+    "description": "Flèche bas"
+  },
+  "keyRight": "Droite",
+  "@keyRight": {
+    "description": "Flèche droite"
   }
 }
