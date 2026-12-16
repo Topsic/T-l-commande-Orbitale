@@ -1,0 +1,119 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:orbitale/app.dart';
+import 'package:orbitale/connection/connection_controller.dart';
+import 'package:orbitale/protocol/messages.dart';
+import 'package:orbitale/screens/remote_screen.dart';
+import 'package:orbitale/storage/known_pcs_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Contrôleur piloté par le test, qui capture les messages envoyés.
+class ScriptedController extends ConnectionController {
+  ScriptedController(this.initial);
+
+  final ConnState initial;
+  final List<Map<String, Object?>> sent = [];
+
+  @override
+  ConnState build() => initial;
+
+  void set(ConnState s) => state = s;
+
+  @override
+  void send(ClientMessage m) => sent.add(m.toJson());
+
+  @override
+  Future<void> disconnect() async => state = const Idle();
+}
+
+Future<ScriptedController> pumpApp(
+  WidgetTester tester,
+  ConnState initial,
+) async {
+  SharedPreferences.setMockInitialValues({});
+  final controller = ScriptedController(initial);
+  final wakelock = <bool>[];
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        secureKvProvider.overrideWithValue(MemoryKv()),
+        connectionProvider.overrideWith(() => controller),
+        keepScreenOnProvider.overrideWithValue(wakelock.add),
+      ],
+      child: const OrbitaleApp(locale: Locale('fr')),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return controller;
+}
+
+void main() {
+  testWidgets('connecting opens the remote screen', (tester) async {
+    final c = await pumpApp(tester, const Idle());
+    c.set(const Connected('Bureau'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RemoteScreen), findsOneWidget);
+    expect(find.text('Connecté à Bureau'), findsOneWidget);
+  });
+
+  testWidgets('tap_on_touchpad_sends_left_click', (tester) async {
+    final c = await pumpApp(tester, const Idle());
+    c.set(const Connected('Bureau'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('touchpad')));
+    await tester.pumpAndSettle();
+    expect(c.sent, contains(equals({'t': 'b', 'btn': 'left', 'a': 'click'})));
+  });
+
+  testWidgets('dragging on the touchpad sends moves', (tester) async {
+    final c = await pumpApp(tester, const Idle());
+    c.set(const Connected('Bureau'));
+    await tester.pumpAndSettle();
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byKey(const Key('touchpad'))),
+    );
+    for (var i = 0; i < 5; i++) {
+      await gesture.moveBy(
+        const Offset(10, 0),
+        timeStamp: Duration(milliseconds: 16 * (i + 1)),
+      );
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+    final dx = c.sent
+        .where((m) => m['t'] == 'm')
+        .fold<double>(0, (s, m) => s + (m['dx']! as num));
+    expect(dx, greaterThanOrEqualTo(50));
+  });
+
+  testWidgets('failed_state_pops_to_home', (tester) async {
+    final c = await pumpApp(tester, const Idle());
+    c.set(const Connected('Bureau'));
+    await tester.pumpAndSettle();
+    c.set(const Failed('unreachable'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RemoteScreen), findsNothing);
+    expect(find.text('PC introuvable : même Wi-Fi ?'), findsOneWidget);
+  });
+
+  testWidgets('disconnect button returns home', (tester) async {
+    final c = await pumpApp(tester, const Idle());
+    c.set(const Connected('Bureau'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Se déconnecter'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RemoteScreen), findsNothing);
+  });
+
+  testWidgets('settings button opens settings', (tester) async {
+    final c = await pumpApp(tester, const Idle());
+    c.set(const Connected('Bureau'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Réglages'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sensibilité'), findsOneWidget);
+    expect(find.text('Défilement naturel'), findsOneWidget);
+  });
+}

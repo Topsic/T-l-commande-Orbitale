@@ -90,5 +90,37 @@
   "disconnect": "Se déconnecter",
   "@disconnect": {
     "description": "Quitter la télécommande"
+  },
+  "settingsTitle": "Réglages",
+  "@settingsTitle": {
+    "description": "Titre de l'écran Réglages et infobulle du bouton"
+  },
+  "sensitivity": "Sensibilité",
+  "@sensitivity": {
+    "description": "Vitesse du curseur"
+  },
+  "naturalScroll": "Défilement naturel",
+  "@naturalScroll": {
+    "description": "Inverser le sens du défilement"
+  },
+  "naturalScrollHint": "Le contenu suit vos doigts, comme sur un téléphone",
+  "@naturalScrollHint": {
+    "description": "Explication du défilement naturel"
+  },
+  "haptics": "Vibration au clic",
+  "@haptics": {
+    "description": "Retour haptique"
+  },
+  "language": "Langue",
+  "@language": {
+    "description": "Choix de la langue"
+  },
+  "languageSystem": "Langue du téléphone",
+  "@languageSystem": {
+    "description": "Suivre la langue du système"
+  },
+  "touchpadHint": "Glissez pour déplacer le curseur\nTouchez pour cliquer · deux doigts pour le clic droit et le défilement\nTouchez deux fois en gardant le doigt pour glisser-déposer",
+  "@touchpadHint": {
+    "description": "Aide affichée sur le pavé tactile"
   }
 }

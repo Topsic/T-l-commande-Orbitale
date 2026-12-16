@@ -1,22 +1,52 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../connection/connection_controller.dart';
 import '../l10n/gen/app_localizations.dart';
+import '../settings/settings.dart';
+import '../touchpad/touchpad_view.dart';
 
-/// Télécommande (le pavé tactile arrive avec feature/touchpad).
-class RemoteScreen extends ConsumerWidget {
+/// Garde l'écran allumé (true) ou rend la main au système (false).
+final keepScreenOnProvider = Provider<void Function(bool)>(
+  (ref) =>
+      (on) => WakelockPlus.toggle(enable: on).ignore(),
+);
+
+/// Télécommande : pavé tactile plein écran.
+class RemoteScreen extends ConsumerStatefulWidget {
   const RemoteScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<RemoteScreen> createState() => _RemoteScreenState();
+}
+
+class _RemoteScreenState extends ConsumerState<RemoteScreen> {
+  late final void Function(bool) _keepScreenOn;
+
+  @override
+  void initState() {
+    super.initState();
+    _keepScreenOn = ref.read(keepScreenOnProvider);
+    _keepScreenOn(true);
+  }
+
+  @override
+  void dispose() {
+    _keepScreenOn(false);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final conn = ref.watch(connectionProvider);
+    final settings = ref.watch(settingsProvider).value ?? const Settings();
 
-    // Connexion perdue : retour à l'accueil, qui affiche l'erreur.
+    // Connexion perdue ou fermée : retour à l'accueil, qui affiche l'erreur.
     ref.listen(connectionProvider, (_, next) {
       if (next is! Connected && Navigator.of(context).canPop()) {
-        Navigator.of(context).pop();
+        Navigator.of(context).popUntil((r) => r.isFirst);
       }
     });
 
@@ -25,13 +55,29 @@ class RemoteScreen extends ConsumerWidget {
         title: Text(conn is Connected ? l10n.connectedTo(conn.pcName) : ''),
         actions: [
           IconButton(
+            tooltip: l10n.settingsTitle,
+            icon: const Icon(Icons.tune),
+            onPressed: () => Navigator.of(context).pushNamed('/settings'),
+          ),
+          IconButton(
             tooltip: l10n.disconnect,
             icon: const Icon(Icons.link_off),
             onPressed: () => ref.read(connectionProvider.notifier).disconnect(),
           ),
         ],
       ),
-      body: const SizedBox.expand(),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: TouchpadView(
+            send: ref.read(connectionProvider.notifier).send,
+            sensitivity: settings.sensitivity,
+            naturalScroll: settings.naturalScroll,
+            haptics: settings.haptics,
+            hint: l10n.touchpadHint,
+          ),
+        ),
+      ),
     );
   }
 }
