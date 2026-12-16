@@ -58,6 +58,7 @@ Requires the free, open source Orbital Remote app for Windows on a PC connected 
 | `INTERNET` | app | Ouvrir la connexion WSS vers le PC sur le réseau local. |
 | `WAKE_LOCK` | app, `wakelock_plus` | Permission « normale », sans demande à l'utilisateur : garder l'écran allumé et le Wi-Fi en mode basse latence pendant une session, pour que le curseur suive le doigt sans à-coups. Rendue à la fin de la session. |
 | `ACCESS_NETWORK_STATE` | une dépendance (origine exacte : `build/app/outputs/logs/manifest-merger-release-report.txt`) | Permission « normale », sans demande à l'utilisateur : lire l'état de la connexion. Aucune donnée collectée. |
+| `VIBRATE` | `vibration` | Permission « normale », sans demande à l'utilisateur : faire vibrer le téléphone quand un jeu fait vibrer la manette. Désactivable dans les réglages (« Vibrations de la manette »). |
 | `com.topsic.orbitale.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX Core (si présente) | Permission interne à l'app, non visible par l'utilisateur : protège les récepteurs enregistrés dynamiquement. |
 
 La CI (`Check merged permissions` dans `.github/workflows/mobile.yml`) échoue si le manifeste fusionné contient une permission absente de ce tableau.
