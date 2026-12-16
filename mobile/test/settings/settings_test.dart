@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Color, Locale;
 import 'package:orbitale/settings/settings.dart';
+import 'package:orbitale/protocol/messages.dart' show Modifier;
 import 'package:orbitale/shortcuts/shortcuts.dart';
 import 'package:orbitale/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -148,5 +149,67 @@ void main() {
     final second = ProviderContainer();
     addTearDown(second.dispose);
     expect((await second.read(settingsProvider.future)).shortcuts, isEmpty);
+  });
+
+  test('gamepad settings default to a 10 % dead zone and rumble on', () async {
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    final s = await c.read(settingsProvider.future);
+    expect(s.padDeadzone, 0.1);
+    expect(s.padRumble, isTrue);
+  });
+
+  test('gamepad settings persist, and a stored dead zone is clamped', () async {
+    final first = ProviderContainer();
+    await first.read(settingsProvider.future);
+    await first
+        .read(settingsProvider.notifier)
+        .change((s) => s.copyWith(padDeadzone: 0.25, padRumble: false));
+    first.dispose();
+    final second = ProviderContainer();
+    addTearDown(second.dispose);
+    final s = await second.read(settingsProvider.future);
+    expect((s.padDeadzone, s.padRumble), (0.25, false));
+
+    SharedPreferences.setMockInitialValues({'settings.padDeadzone': 0.9});
+    final third = ProviderContainer();
+    addTearDown(third.dispose);
+    expect((await third.read(settingsProvider.future)).padDeadzone, 0.3);
+  });
+
+  test('custom shortcuts persist in their place in the order', () async {
+    const mine = CustomShortcut(
+      id: 'x1',
+      name: 'Onglet',
+      keyName: 't',
+      mods: [Modifier.ctrl],
+    );
+    final first = ProviderContainer();
+    await first.read(settingsProvider.future);
+    await first
+        .read(settingsProvider.notifier)
+        .change(
+          (s) => s.copyWith(
+            customShortcuts: const [mine],
+            shortcuts: const [ShortcutId.copy, mine, ShortcutId.paste],
+          ),
+        );
+    first.dispose();
+    final second = ProviderContainer();
+    addTearDown(second.dispose);
+    final s = await second.read(settingsProvider.future);
+    expect(s.customShortcuts, [mine]);
+    expect(s.shortcuts, [ShortcutId.copy, mine, ShortcutId.paste]);
+  });
+
+  test('version 2 preferences load without custom shortcuts', () async {
+    SharedPreferences.setMockInitialValues({
+      'settings.shortcuts': ['mute', 'copy'],
+    });
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    final s = await c.read(settingsProvider.future);
+    expect(s.customShortcuts, isEmpty);
+    expect(s.shortcuts, [ShortcutId.mute, ShortcutId.copy]);
   });
 }

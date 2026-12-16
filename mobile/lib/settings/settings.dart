@@ -19,7 +19,12 @@ class Settings {
     this.oneHand = false,
     this.leftHanded = false,
     this.shortcuts = defaultShortcuts,
+    this.padDeadzone = 0.1,
+    this.padRumble = true,
+    this.customShortcuts = const [],
   });
+
+  static const maxPadDeadzone = 0.3;
 
   static const minSensitivity = 0.5;
   static const maxSensitivity = 3.0;
@@ -43,7 +48,16 @@ class Settings {
   final bool leftHanded;
 
   /// Raccourcis affichés en mode une main, dans l'ordre.
-  final List<ShortcutId> shortcuts;
+  final List<Shortcut> shortcuts;
+
+  /// Raccourcis créés par l'utilisateur, affichés ou non.
+  final List<CustomShortcut> customShortcuts;
+
+  /// Zone morte des sticks de la manette, de 0 à [maxPadDeadzone].
+  final double padDeadzone;
+
+  /// Le téléphone vibre quand un jeu fait vibrer la manette.
+  final bool padRumble;
 
   Settings copyWith({
     double? sensitivity,
@@ -56,7 +70,10 @@ class Settings {
     bool clearAccent = false,
     bool? oneHand,
     bool? leftHanded,
-    List<ShortcutId>? shortcuts,
+    List<Shortcut>? shortcuts,
+    List<CustomShortcut>? customShortcuts,
+    double? padDeadzone,
+    bool? padRumble,
   }) => Settings(
     sensitivity: sensitivity ?? this.sensitivity,
     naturalScroll: naturalScroll ?? this.naturalScroll,
@@ -67,6 +84,9 @@ class Settings {
     oneHand: oneHand ?? this.oneHand,
     leftHanded: leftHanded ?? this.leftHanded,
     shortcuts: shortcuts ?? this.shortcuts,
+    customShortcuts: customShortcuts ?? this.customShortcuts,
+    padDeadzone: padDeadzone ?? this.padDeadzone,
+    padRumble: padRumble ?? this.padRumble,
   );
 }
 
@@ -79,6 +99,9 @@ const _kAccent = 'settings.accent';
 const _kOneHand = 'settings.oneHand';
 const _kLeftHanded = 'settings.leftHanded';
 const _kShortcuts = 'settings.shortcuts';
+const _kPadDeadzone = 'settings.padDeadzone';
+const _kPadRumble = 'settings.padRumble';
+const _kCustomShortcuts = 'settings.customShortcuts';
 
 final settingsProvider = AsyncNotifierProvider<SettingsNotifier, Settings>(
   SettingsNotifier.new,
@@ -90,6 +113,7 @@ class SettingsNotifier extends AsyncNotifier<Settings> {
     final prefs = await SharedPreferences.getInstance();
     final code = prefs.getString(_kLocale);
     final accent = prefs.getInt(_kAccent);
+    final customs = customShortcutsFrom(prefs.getString(_kCustomShortcuts));
     return Settings(
       sensitivity: (prefs.getDouble(_kSensitivity) ?? 1.0).clamp(
         Settings.minSensitivity,
@@ -102,7 +126,13 @@ class SettingsNotifier extends AsyncNotifier<Settings> {
       accent: accent == null ? null : Color(accent),
       oneHand: prefs.getBool(_kOneHand) ?? false,
       leftHanded: prefs.getBool(_kLeftHanded) ?? false,
-      shortcuts: shortcutsFrom(prefs.getStringList(_kShortcuts)),
+      shortcuts: shortcutsFrom(prefs.getStringList(_kShortcuts), customs),
+      customShortcuts: customs,
+      padDeadzone: (prefs.getDouble(_kPadDeadzone) ?? 0.1).clamp(
+        0.0,
+        Settings.maxPadDeadzone,
+      ),
+      padRumble: prefs.getBool(_kPadRumble) ?? true,
     );
   }
 
@@ -130,7 +160,13 @@ class SettingsNotifier extends AsyncNotifier<Settings> {
     await prefs.setBool(_kOneHand, next.oneHand);
     await prefs.setBool(_kLeftHanded, next.leftHanded);
     await prefs.setStringList(_kShortcuts, [
-      for (final id in next.shortcuts) id.name,
+      for (final s in next.shortcuts) s.prefKey,
     ]);
+    await prefs.setString(
+      _kCustomShortcuts,
+      customShortcutsToJson(next.customShortcuts),
+    );
+    await prefs.setDouble(_kPadDeadzone, next.padDeadzone);
+    await prefs.setBool(_kPadRumble, next.padRumble);
   }
 }
