@@ -5,7 +5,9 @@ use std::net::Ipv4Addr;
 use url::form_urlencoded::byte_serialize;
 use url::Url;
 
-use crate::protocol::PROTO_VERSION;
+/// Version du format de l'URI d'appairage, distincte de celle des messages :
+/// le contenu du QR code n'a pas changé en v2.
+pub const URI_VERSION: u32 = 1;
 
 /// Contenu du QR code (`docs/protocol.md`, §2).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -29,7 +31,7 @@ impl PairingUri {
             .collect::<String>()
             .replace('+', "%20");
         format!(
-            "orbitale://pair?v={PROTO_VERSION}&h={}&p={}&t={}&f={}&n={name}",
+            "orbitale://pair?v={URI_VERSION}&h={}&p={}&t={}&f={}&n={name}",
             hosts.join(","),
             self.port,
             self.token,
@@ -48,7 +50,7 @@ impl PairingUri {
                 .map(|(_, v)| v.into_owned())
                 .ok_or(InvalidUri("paramètre manquant"))
         };
-        if param("v")? != PROTO_VERSION.to_string() {
+        if param("v")? != URI_VERSION.to_string() {
             return Err(InvalidUri("version"));
         }
         let hosts = param("h")?

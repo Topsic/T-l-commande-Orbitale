@@ -224,5 +224,77 @@
   "sectionApp": "Application",
   "@sectionApp": {
     "description": "Groupe de réglages généraux"
+  },
+  "sectionAppearance": "Apparence",
+  "@sectionAppearance": {
+    "description": "Groupe de réglages : thème et couleur"
+  },
+  "themeOrbit": "Orbite",
+  "@themeOrbit": {
+    "description": "Thème par défaut, bleu nuit"
+  },
+  "themeNight": "Nuit",
+  "@themeNight": {
+    "description": "Thème noir pur, pour les écrans OLED"
+  },
+  "themeLight": "Clair",
+  "@themeLight": {
+    "description": "Thème clair"
+  },
+  "themeNebula": "Nébuleuse",
+  "@themeNebula": {
+    "description": "Thème violet"
+  },
+  "themeAurora": "Aurore",
+  "@themeAurora": {
+    "description": "Thème vert"
+  },
+  "themeSolar": "Solaire",
+  "@themeSolar": {
+    "description": "Thème ambre"
+  },
+  "accentColor": "Couleur d'accent",
+  "@accentColor": {
+    "description": "Titre du choix de couleur des boutons et repères"
+  },
+  "accentAuto": "Couleur du thème",
+  "@accentAuto": {
+    "description": "Pastille qui reprend la couleur du thème"
+  },
+  "accentHint": "La fenêtre du PC prend le même thème.",
+  "@accentHint": {
+    "description": "Sous le choix de couleur"
+  },
+  "accentCyan": "Cyan",
+  "@accentCyan": {
+    "description": "Nom d'une couleur d'accent"
+  },
+  "accentBlue": "Bleu",
+  "@accentBlue": {
+    "description": "Nom d'une couleur d'accent"
+  },
+  "accentViolet": "Violet",
+  "@accentViolet": {
+    "description": "Nom d'une couleur d'accent"
+  },
+  "accentPink": "Rose",
+  "@accentPink": {
+    "description": "Nom d'une couleur d'accent"
+  },
+  "accentCoral": "Corail",
+  "@accentCoral": {
+    "description": "Nom d'une couleur d'accent"
+  },
+  "accentAmber": "Ambre",
+  "@accentAmber": {
+    "description": "Nom d'une couleur d'accent"
+  },
+  "accentMint": "Menthe",
+  "@accentMint": {
+    "description": "Nom d'une couleur d'accent"
+  },
+  "accentMoon": "Lune",
+  "@accentMoon": {
+    "description": "Nom d'une couleur d'accent, blanc bleuté"
   }
 }

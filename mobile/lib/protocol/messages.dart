@@ -2,7 +2,7 @@
 library;
 
 /// Version du protocole envoyée dans `pair` et `hello`.
-const protoVersion = 1;
+const protoVersion = 2;
 
 enum MouseBtn { left, right, middle }
 
@@ -108,6 +108,19 @@ final class KeyMsg extends ClientMessage {
     'mods': [for (final m in mods) m.name],
     'a': a.name,
   };
+}
+
+/// Thème choisi, pour que la fenêtre du PC suive (v2).
+final class ThemeMsg extends ClientMessage {
+  const ThemeMsg(this.id, {this.accent});
+
+  final String id;
+
+  /// `#rrggbb`, ou `null` pour la couleur du thème.
+  final String? accent;
+
+  @override
+  Map<String, Object?> toJson() => {'t': 'theme', 'id': id, 'accent': ?accent};
 }
 
 final class PingMsg extends ClientMessage {

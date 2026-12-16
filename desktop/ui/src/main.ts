@@ -2,6 +2,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { ExpiryWatcher } from "./expiry.ts";
+import { applyTheme, type ThemeChoice } from "./themes.ts";
 
 interface PairingView {
   svg: string;
@@ -185,6 +186,9 @@ void listen<DevicePayload>("device-connected", ({ payload }) => {
 });
 void listen<DevicePayload>("device-disconnected", () => showStatus(null));
 void listen("devices-changed", () => void loadDevices());
+// Le téléphone choisit le thème ; le dernier reçu est gardé par le PC.
+void listen<ThemeChoice>("theme-changed", ({ payload }) => applyTheme(payload));
+invoke<ThemeChoice>("get_theme").then(applyTheme, () => {});
 
 void load("get_pairing");
 void loadDevices();

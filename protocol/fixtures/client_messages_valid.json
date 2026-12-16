@@ -8,7 +8,7 @@
         "id": "4f1c2b7e-9a3d-4e5f-8b6a-1c2d3e4f5a6b",
         "name": "Pixel 9"
       },
-      "proto": 1
+      "proto": 2
     }
   },
   {
@@ -17,7 +17,7 @@
       "t": "hello",
       "deviceId": "4f1c2b7e-9a3d-4e5f-8b6a-1c2d3e4f5a6b",
       "deviceKey": "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCde",
-      "proto": 1
+      "proto": 2
     }
   },
   {
@@ -124,6 +124,30 @@
     "name": "pong",
     "json": {
       "t": "pong"
+    }
+  },
+  {
+    "name": "hello_proto1",
+    "json": {
+      "t": "hello",
+      "deviceId": "4f1c2b7e-9a3d-4e5f-8b6a-1c2d3e4f5a6b",
+      "deviceKey": "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCde",
+      "proto": 1
+    }
+  },
+  {
+    "name": "theme",
+    "json": {
+      "t": "theme",
+      "id": "nebula",
+      "accent": "#a78bfa"
+    }
+  },
+  {
+    "name": "theme_default_accent",
+    "json": {
+      "t": "theme",
+      "id": "orbit"
     }
   }
 ]

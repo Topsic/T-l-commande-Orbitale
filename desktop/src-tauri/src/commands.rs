@@ -158,6 +158,12 @@ pub fn firewall_rule_present() -> bool {
     crate::system::firewall_rule_present()
 }
 
+/// Thème courant de la fenêtre, lu au démarrage de l'interface.
+#[tauri::command]
+pub fn get_theme(state: State<'_, AppState>) -> crate::theme::ThemeChoice {
+    state.theme.load()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

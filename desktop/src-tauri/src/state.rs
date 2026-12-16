@@ -12,12 +12,14 @@ use orbitale_core::tls::{fingerprint, load_or_create_identity, server_config};
 use tokio::sync::mpsc;
 
 use crate::commands::PairingContext;
+use crate::theme::ThemeStore;
 
 pub struct AppState {
     pub pairing: Arc<Mutex<PairingManager>>,
     pub server: ServerHandle,
     pub identity_fp: String,
     pub pc_name: String,
+    pub theme: ThemeStore,
 }
 
 impl AppState {
@@ -53,6 +55,7 @@ impl AppState {
             server,
             identity_fp,
             pc_name,
+            theme: ThemeStore::new(data_dir),
         };
         Ok((state, events))
     }

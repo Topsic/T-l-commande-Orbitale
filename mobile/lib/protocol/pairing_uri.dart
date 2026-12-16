@@ -1,7 +1,9 @@
 /// Contenu du QR code affiché par le PC (`docs/protocol.md`, §2).
 library;
 
-import 'messages.dart';
+/// Version du format de l'URI, distincte de celle des messages : le contenu
+/// du QR code n'a pas changé en v2.
+const uriVersion = 1;
 
 class PairingUri {
   const PairingUri({
@@ -38,7 +40,7 @@ class PairingUri {
     String param(String key) =>
         q[key] ?? (throw FormatException('paramètre « $key » manquant', raw));
 
-    if (param('v') != '$protoVersion') {
+    if (param('v') != '$uriVersion') {
       throw FormatException('version non prise en charge', raw);
     }
     final hosts = param('h').split(',');

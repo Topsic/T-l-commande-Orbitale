@@ -14,12 +14,14 @@ class OrbitMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: size,
-    child: const CustomPaint(painter: _OrbitPainter()),
+    child: CustomPaint(painter: _OrbitPainter(context.palette)),
   );
 }
 
 class _OrbitPainter extends CustomPainter {
-  const _OrbitPainter();
+  const _OrbitPainter(this.p);
+
+  final OrbitalePalette p;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -35,17 +37,13 @@ class _OrbitPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.4 * s
-          ..color = OrbitaleColors.muted.withValues(alpha: 0.7),
+          ..color = p.muted.withValues(alpha: 0.7),
       )
       ..restore()
-      ..drawCircle(center, 6 * s, Paint()..color = OrbitaleColors.accentDeep)
-      ..drawCircle(
-        Offset(27.6 * s, 10.4 * s),
-        2.2 * s,
-        Paint()..color = OrbitaleColors.sun,
-      );
+      ..drawCircle(center, 6 * s, Paint()..color = p.planet)
+      ..drawCircle(Offset(27.6 * s, 10.4 * s), 2.2 * s, Paint()..color = p.sun);
   }
 
   @override
-  bool shouldRepaint(_OrbitPainter oldDelegate) => false;
+  bool shouldRepaint(_OrbitPainter oldDelegate) => oldDelegate.p != p;
 }

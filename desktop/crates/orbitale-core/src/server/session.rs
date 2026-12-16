@@ -17,7 +17,9 @@ use tokio_util::sync::CancellationToken;
 
 use super::{Active, InputCommand, ServerEvent, Shared, MAX_FRAME_BYTES};
 use crate::net::is_allowed_peer;
-use crate::protocol::{parse_client, ClientMsg, ErrorCode, ServerMsg, PROTO_VERSION};
+use crate::protocol::{
+    parse_client, ClientMsg, ErrorCode, ServerMsg, MIN_PROTO_VERSION, PROTO_VERSION,
+};
 
 fn now_secs() -> u64 {
     SystemTime::now()
@@ -121,7 +123,7 @@ fn authenticate(shared: &Shared, ip: IpAddr, text: &str) -> Result<Authenticated
         ClientMsg::Pair { proto, .. } | ClientMsg::Hello { proto, .. } => *proto,
         _ => return Err(ErrorCode::InvalidMessage),
     };
-    if proto != PROTO_VERSION {
+    if !(MIN_PROTO_VERSION..=PROTO_VERSION).contains(&proto) {
         return Err(ErrorCode::ProtoMismatch);
     }
     let now = now_secs();
@@ -210,6 +212,10 @@ where
                         continue;
                     }
                     ClientMsg::Pong => continue,
+                    ClientMsg::Theme { id, accent } => {
+                        shared.emit(ServerEvent::Theme { id, accent });
+                        continue;
+                    }
                     ClientMsg::Pair { .. } | ClientMsg::Hello { .. } => return,
                 };
                 if shared.input.send(command).await.is_err() {

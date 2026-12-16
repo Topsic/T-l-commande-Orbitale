@@ -56,5 +56,23 @@
     }
   },
   "sectionTouchpad": "Touchpad",
-  "sectionApp": "App"
+  "sectionApp": "App",
+  "sectionAppearance": "Appearance",
+  "themeOrbit": "Orbit",
+  "themeNight": "Night",
+  "themeLight": "Light",
+  "themeNebula": "Nebula",
+  "themeAurora": "Aurora",
+  "themeSolar": "Solar",
+  "accentColor": "Accent color",
+  "accentAuto": "Theme color",
+  "accentHint": "The PC window uses the same theme.",
+  "accentCyan": "Cyan",
+  "accentBlue": "Blue",
+  "accentViolet": "Violet",
+  "accentPink": "Pink",
+  "accentCoral": "Coral",
+  "accentAmber": "Amber",
+  "accentMint": "Mint",
+  "accentMoon": "Moon"
 }

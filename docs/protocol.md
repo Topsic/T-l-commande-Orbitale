@@ -1,8 +1,13 @@
-# Protocole Télécommande Orbitale — v1
+# Protocole Télécommande Orbitale — v2
 
 Ce document fait foi pour l'appli PC (`desktop/`) et l'app mobile (`mobile/`).
 Les exemples de référence sont dans `protocol/fixtures/` et sont vérifiés par
 les deux suites de tests.
+
+**Versions.** Le téléphone envoie `proto` 2 depuis la 2.0. Le PC accepte 1 et
+2 : un téléphone resté en 1.x continue de fonctionner, sans les messages
+marqués « v2 ». Toute autre valeur est refusée (`proto_mismatch`). L'URI du
+QR code garde sa propre version, `v=1`, car son format n'a pas changé.
 
 ## 1. Transport
 
@@ -23,7 +28,7 @@ orbitale://pair?v=1&h=192.168.1.20,10.0.0.5&p=47800&t=<jeton>&f=<empreinte>&n=<n
 
 | Paramètre | Obligatoire | Règle |
 |---|---|---|
-| `v` | oui | Version du protocole, `1` |
+| `v` | oui | Version du format de l'URI, `1` |
 | `h` | oui | Une ou plusieurs IPv4 **privées** séparées par des virgules, la préférée d'abord |
 | `p` | oui | Port, 1 à 65535 |
 | `t` | oui | Jeton d'appairage : 16 octets aléatoires en base64url sans padding (22 caractères) |
@@ -61,14 +66,20 @@ limites rend le message invalide.
 
 | `t` | Champs | Rôle |
 |---|---|---|
-| `pair` | `token` (string), `device` `{id, name}`, `proto` (1) | Premier appairage |
-| `hello` | `deviceId`, `deviceKey`, `proto` (1) | Reconnexion d'un appareil connu |
+| `pair` | `token` (string), `device` `{id, name}`, `proto` (1 ou 2) | Premier appairage |
+| `hello` | `deviceId`, `deviceKey`, `proto` (1 ou 2) | Reconnexion d'un appareil connu |
 | `m` | `dx`, `dy` (nombres, finis, \|v\| ≤ 1000) | Déplacement relatif du pointeur, en pixels |
 | `b` | `btn` (`left` `right` `middle`), `a` (`click` `down` `up`) | Bouton de souris |
 | `s` | `dx`, `dy` (mêmes limites que `m`) | Défilement (crans ; `dy` > 0 = vers le bas) |
 | `txt` | `v` (string, 1 à 1024 caractères) | Texte Unicode à taper |
 | `k` | `key`, `mods` (liste, optionnelle), `a` (`press` `down` `up`) | Touche |
+| `theme` | `id` (1 à 32 lettres minuscules), `accent` (optionnel, `#rrggbb`) | v2. Thème choisi sur le téléphone ; la fenêtre du PC le reprend. Envoyé après `paired`/`welcome` puis à chaque changement |
 | `ping` / `pong` | — | Maintien de la connexion |
+
+Identifiants de thème connus : `orbit`, `night`, `light`, `nebula`, `aurora`,
+`solar`. Le PC affiche `orbit` pour un identifiant qu'il ne connaît pas. Sans
+`accent`, c'est la couleur du thème ; sinon c'est la couleur déjà ajustée par
+le téléphone pour rester lisible sur le fond du thème.
 
 ### PC → Téléphone
 

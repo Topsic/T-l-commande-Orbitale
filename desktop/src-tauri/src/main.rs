@@ -4,6 +4,7 @@
 mod commands;
 mod state;
 mod system;
+mod theme;
 
 use orbitale_core::input::{spawn_input_worker, EnigoBackend};
 use orbitale_core::server::ServerEvent;
@@ -12,6 +13,7 @@ use tauri::{AppHandle, Emitter, Manager, WindowEvent};
 use tauri_plugin_autostart::MacosLauncher;
 
 use crate::state::AppState;
+use crate::theme::ThemeChoice;
 
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -58,7 +60,8 @@ fn main() {
             commands::revoke_device,
             commands::get_autostart,
             commands::set_autostart,
-            commands::firewall_rule_present
+            commands::firewall_rule_present,
+            commands::get_theme
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de Télécommande Orbitale");
@@ -69,6 +72,14 @@ fn relay(app: AppHandle, mut events: tokio::sync::mpsc::Receiver<ServerEvent>) {
     tauri::async_runtime::spawn(async move {
         while let Some(event) = events.recv().await {
             let name = |id: &str| app.state::<AppState>().device_name(id);
+            if let ServerEvent::Theme { id, accent } = event {
+                let theme = ThemeChoice { id, accent };
+                if let Err(e) = app.state::<AppState>().theme.save(&theme) {
+                    eprintln!("enregistrement du thème : {e}");
+                }
+                let _ = app.emit("theme-changed", theme);
+                continue;
+            }
             // La liste des appareils (appairé, connecté) change à chaque événement.
             let _ = app.emit("devices-changed", ());
             let _ = match event {
@@ -89,6 +100,7 @@ fn relay(app: AppHandle, mut events: tokio::sync::mpsc::Receiver<ServerEvent>) {
                         },
                     )
                 }
+                ServerEvent::Theme { .. } => unreachable!("traité plus haut"),
             };
         }
     });

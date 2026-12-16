@@ -2,8 +2,10 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart' show Locale;
+import 'package:material_ui/material_ui.dart' show Color, Locale;
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../theme.dart';
 
 class Settings {
   const Settings({
@@ -11,6 +13,8 @@ class Settings {
     this.naturalScroll = false,
     this.haptics = true,
     this.locale,
+    this.themeId = ThemeId.orbit,
+    this.accent,
   });
 
   static const minSensitivity = 0.5;
@@ -23,17 +27,27 @@ class Settings {
   /// Langue choisie ; null = langue du téléphone.
   final Locale? locale;
 
+  final ThemeId themeId;
+
+  /// Couleur d'accent choisie ; null = celle du thème.
+  final Color? accent;
+
   Settings copyWith({
     double? sensitivity,
     bool? naturalScroll,
     bool? haptics,
     Locale? locale,
     bool clearLocale = false,
+    ThemeId? themeId,
+    Color? accent,
+    bool clearAccent = false,
   }) => Settings(
     sensitivity: sensitivity ?? this.sensitivity,
     naturalScroll: naturalScroll ?? this.naturalScroll,
     haptics: haptics ?? this.haptics,
     locale: clearLocale ? null : locale ?? this.locale,
+    themeId: themeId ?? this.themeId,
+    accent: clearAccent ? null : accent ?? this.accent,
   );
 }
 
@@ -41,6 +55,8 @@ const _kSensitivity = 'settings.sensitivity';
 const _kNaturalScroll = 'settings.naturalScroll';
 const _kHaptics = 'settings.haptics';
 const _kLocale = 'settings.locale';
+const _kTheme = 'settings.theme';
+const _kAccent = 'settings.accent';
 
 final settingsProvider = AsyncNotifierProvider<SettingsNotifier, Settings>(
   SettingsNotifier.new,
@@ -51,6 +67,7 @@ class SettingsNotifier extends AsyncNotifier<Settings> {
   Future<Settings> build() async {
     final prefs = await SharedPreferences.getInstance();
     final code = prefs.getString(_kLocale);
+    final accent = prefs.getInt(_kAccent);
     return Settings(
       sensitivity: (prefs.getDouble(_kSensitivity) ?? 1.0).clamp(
         Settings.minSensitivity,
@@ -59,6 +76,8 @@ class SettingsNotifier extends AsyncNotifier<Settings> {
       naturalScroll: prefs.getBool(_kNaturalScroll) ?? false,
       haptics: prefs.getBool(_kHaptics) ?? true,
       locale: code == null ? null : Locale(code),
+      themeId: themeIdFrom(prefs.getString(_kTheme)),
+      accent: accent == null ? null : Color(accent),
     );
   }
 
@@ -75,6 +94,13 @@ class SettingsNotifier extends AsyncNotifier<Settings> {
       await prefs.remove(_kLocale);
     } else {
       await prefs.setString(_kLocale, locale.languageCode);
+    }
+    await prefs.setString(_kTheme, next.themeId.name);
+    final accent = next.accent;
+    if (accent == null) {
+      await prefs.remove(_kAccent);
+    } else {
+      await prefs.setInt(_kAccent, accent.toARGB32());
     }
   }
 }

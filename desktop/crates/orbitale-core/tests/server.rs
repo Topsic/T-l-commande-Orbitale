@@ -186,6 +186,48 @@ async fn hello_with_saved_key_gets_welcome() {
 }
 
 #[tokio::test]
+async fn hello_proto_2_gets_welcome() {
+    let h = Harness::new().await;
+    let key = h.pre_paired_key("a");
+    let mut ws = h.connect().await;
+    send(
+        &mut ws,
+        json!({"t": "hello", "deviceId": "a", "deviceKey": key, "proto": 2}),
+    )
+    .await;
+    assert_eq!(recv(&mut ws).await.unwrap(), json!({"t": "welcome"}));
+}
+
+#[tokio::test]
+async fn theme_message_reaches_the_ui() {
+    let mut h = Harness::new().await;
+    let key = h.pre_paired_key("a");
+    let mut ws = h.connect().await;
+    send(
+        &mut ws,
+        json!({"t": "hello", "deviceId": "a", "deviceKey": key, "proto": 2}),
+    )
+    .await;
+    recv(&mut ws).await.unwrap();
+    assert!(matches!(
+        h.next_event().await,
+        ServerEvent::Connected { .. }
+    ));
+    send(
+        &mut ws,
+        json!({"t": "theme", "id": "nebula", "accent": "#a78bfa"}),
+    )
+    .await;
+    assert_eq!(
+        h.next_event().await,
+        ServerEvent::Theme {
+            id: "nebula".into(),
+            accent: Some("#a78bfa".into()),
+        }
+    );
+}
+
+#[tokio::test]
 async fn ping_gets_pong() {
     let h = Harness::new().await;
     let key = h.pre_paired_key("a");
@@ -296,7 +338,7 @@ async fn proto_mismatch_rejected() {
     let h = Harness::new().await;
     let mut ws = h.connect().await;
     let mut msg = pair_msg(&h.token(), "a");
-    msg["proto"] = json!(2);
+    msg["proto"] = json!(3);
     send(&mut ws, msg).await;
     assert_eq!(
         recv(&mut ws).await.unwrap(),
