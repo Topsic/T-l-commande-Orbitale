@@ -90,3 +90,12 @@ class PadState {
   @override
   int get hashCode => Object.hash(buttons, lx, ly, rx, ry, lt, rt);
 }
+
+/// Zone morte d'un stick : sous [deadzone], le stick vaut 0 ; au-delà, la
+/// course restante est remise à l'échelle de 0 à 1, sans saut.
+Offset applyDeadzone(Offset v, double deadzone) {
+  if (deadzone <= 0) return v;
+  final d = v.distance;
+  if (d <= deadzone) return Offset.zero;
+  return v / d * ((d - deadzone) / (1 - deadzone));
+}

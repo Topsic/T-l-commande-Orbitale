@@ -108,4 +108,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Changer de fenêtre'), findsOneWidget);
   });
+
+  testWidgets('the gamepad dead zone and rumble can be changed', (
+    tester,
+  ) async {
+    final c = await _pump(tester);
+    await tester.scrollUntilVisible(
+      find.text('Vibrations de la manette'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.textContaining(RegExp(r'^10\s%$')), findsOneWidget);
+    final slider = find.byKey(const Key('pad-deadzone'));
+    await tester.tapAt(tester.getTopRight(slider) + const Offset(-30, 24));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Vibrations de la manette'));
+    await tester.pumpAndSettle();
+    final s = c.read(settingsProvider).value!;
+    expect(s.padDeadzone, 0.3);
+    expect(s.padRumble, isFalse);
+    expect(find.textContaining(RegExp(r'^30\s%$')), findsOneWidget);
+  });
 }

@@ -41,4 +41,26 @@ void main() {
       const PadState(buttons: PadButton.x),
     );
   });
+
+  group('applyDeadzone', () {
+    test('a zero dead zone changes nothing', () {
+      expect(
+        applyDeadzone(const Offset(0.03, -0.5), 0),
+        const Offset(0.03, -0.5),
+      );
+    });
+
+    test('inside the dead zone the stick is centred', () {
+      expect(applyDeadzone(const Offset(0.06, 0.08), 0.1), Offset.zero);
+    });
+
+    test('outside it the travel is rescaled without a jump', () {
+      final edge = applyDeadzone(const Offset(1, 0), 0.2);
+      expect(edge.dx, closeTo(1, 1e-9));
+      final just = applyDeadzone(const Offset(0, 0.2001), 0.2);
+      expect(just.dy, closeTo(0, 1e-3));
+      final mid = applyDeadzone(const Offset(0, -0.6), 0.2);
+      expect(mid.dy, closeTo(-0.5, 1e-9));
+    });
+  });
 }
