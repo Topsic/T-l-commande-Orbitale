@@ -549,5 +549,9 @@
   "customLongPressHint": "Appui long sur un raccourci personnel pour le modifier.",
   "@customLongPressHint": {
     "description": "Aide sous la liste des raccourcis"
+  },
+  "modeMouse": "Souris",
+  "@modeMouse": {
+    "description": "Barre des modes sous le pavé : revenir au pavé tactile (souris)."
   }
 }
