@@ -65,7 +65,10 @@ pub async fn bind_with_fallback(
     let mut last_err = io::Error::new(io::ErrorKind::AddrInUse, "aucun port libre");
     for port in start..=end {
         match TcpListener::bind(SocketAddr::new(ip, port)).await {
-            Ok(listener) => return Ok((listener, port)),
+            Ok(listener) => {
+                let bound = listener.local_addr()?.port();
+                return Ok((listener, bound));
+            }
             Err(e) => last_err = e,
         }
     }
