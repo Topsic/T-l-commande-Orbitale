@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "test": "node --test ui/src/"
   },
   "dependencies": {
     "@tauri-apps/api": "^2"
