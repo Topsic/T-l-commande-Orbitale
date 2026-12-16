@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Télécommande Orbitale</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header>
+        <h1>Télécommande Orbitale</h1>
+        <p class="subtitle">Scannez le code avec l'app sur votre téléphone</p>
+      </header>
+      <aside id="firewall" class="banner" role="alert" hidden>
+        <strong>Le pare-feu peut bloquer votre téléphone.</strong>
+        Si Windows vous le demande, autorisez Télécommande Orbitale sur les
+        <em>réseaux privés</em>. Sinon : Paramètres › Confidentialité et
+        sécurité › Sécurité Windows › Pare-feu › Autoriser une application.
+      </aside>
+      <section id="pairing" class="card">
+        <div id="qr" class="qr" role="img" aria-label="QR code d'appairage">
+          <p class="muted">Démarrage…</p>
+        </div>
+        <p id="pc-name" class="pc-name"></p>
+        <p id="address" class="muted"></p>
+        <p id="countdown" class="muted" aria-live="polite"></p>
+        <button id="refresh" type="button">Nouveau code</button>
+      </section>
+      <p id="status" class="status" aria-live="polite">Aucun téléphone connecté</p>
+      <section class="card devices" aria-labelledby="devices-title">
+        <h2 id="devices-title">Appareils appairés</h2>
+        <ul id="devices" class="device-list"></ul>
+        <p id="no-devices" class="muted">Aucun appareil appairé pour l'instant.</p>
+      </section>
+      <label class="option">
+        <input id="autostart" type="checkbox" />
+        Lancer au démarrage de Windows
+      </label>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

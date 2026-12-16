@@ -1,0 +1,4 @@
+/* Textes système iOS (français). */
+"CFBundleDisplayName" = "Orbitale";
+"NSCameraUsageDescription" = "La caméra sert uniquement à scanner le QR code affiché par votre PC.";
+"NSLocalNetworkUsageDescription" = "Le réseau local permet de vous connecter à votre PC sur le même Wi-Fi.";

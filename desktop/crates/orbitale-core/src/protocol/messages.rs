@@ -1,0 +1,136 @@
+//! Messages du protocole v1 (voir `docs/protocol.md`, §4).
+
+use serde::{Deserialize, Serialize};
+
+use super::keys::{BtnAction, KeyAction, KeyName, Modifier, MouseBtn};
+
+/// Version du protocole parlée par cette appli.
+pub const PROTO_VERSION: u32 = 1;
+
+/// Amplitude maximale d'un déplacement ou d'un défilement, par message.
+pub const MAX_DELTA: f32 = 1000.0;
+
+/// Longueur maximale d'un message `txt`, en caractères.
+pub const MAX_TEXT_CHARS: usize = 1024;
+
+/// Appareil qui demande l'appairage.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DeviceInfo {
+    pub id: String,
+    pub name: String,
+}
+
+/// Identité du PC envoyée au téléphone.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PcInfo {
+    pub id: String,
+    pub name: String,
+}
+
+/// Message envoyé par le téléphone.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "t", rename_all = "lowercase", rename_all_fields = "camelCase")]
+pub enum ClientMsg {
+    Pair {
+        token: String,
+        device: DeviceInfo,
+        proto: u32,
+    },
+    Hello {
+        device_id: String,
+        device_key: String,
+        proto: u32,
+    },
+    #[serde(rename = "m")]
+    Move {
+        dx: f32,
+        dy: f32,
+    },
+    #[serde(rename = "b")]
+    Button {
+        btn: MouseBtn,
+        a: BtnAction,
+    },
+    #[serde(rename = "s")]
+    Scroll {
+        dx: f32,
+        dy: f32,
+    },
+    Txt {
+        v: String,
+    },
+    #[serde(rename = "k")]
+    Key {
+        key: KeyName,
+        #[serde(default)]
+        mods: Vec<Modifier>,
+        a: KeyAction,
+    },
+    Ping,
+    Pong,
+}
+
+/// Message envoyé par le PC.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "t", rename_all = "lowercase", rename_all_fields = "camelCase")]
+pub enum ServerMsg {
+    Paired { device_key: String, pc: PcInfo },
+    Welcome,
+    Error { code: ErrorCode },
+    Ping,
+    Pong,
+}
+
+/// Raison d'un refus (`docs/protocol.md`, §6).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ErrorCode {
+    BadToken,
+    Expired,
+    Revoked,
+    ProtoMismatch,
+    Busy,
+    RateLimited,
+    InvalidMessage,
+}
+
+/// Message reçu illisible ou hors limites.
+#[derive(Debug, thiserror::Error)]
+pub enum ProtocolError {
+    #[error("JSON invalide ou message inconnu : {0}")]
+    Json(#[from] serde_json::Error),
+    #[error("valeur hors limites : {0}")]
+    OutOfRange(&'static str),
+}
+
+/// Lit et valide un message du téléphone.
+pub fn parse_client(text: &str) -> Result<ClientMsg, ProtocolError> {
+    let msg: ClientMsg = serde_json::from_str(text)?;
+    msg.validate()?;
+    Ok(msg)
+}
+
+impl ClientMsg {
+    /// Vérifie les limites que serde ne peut pas exprimer.
+    pub fn validate(&self) -> Result<(), ProtocolError> {
+        match self {
+            ClientMsg::Move { dx, dy } | ClientMsg::Scroll { dx, dy } => {
+                if !delta_ok(*dx) || !delta_ok(*dy) {
+                    return Err(ProtocolError::OutOfRange("dx/dy"));
+                }
+            }
+            ClientMsg::Txt { v } => {
+                let n = v.chars().count();
+                if n == 0 || n > MAX_TEXT_CHARS {
+                    return Err(ProtocolError::OutOfRange("txt.v"));
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+}
+
+fn delta_ok(v: f32) -> bool {
+    v.is_finite() && v.abs() <= MAX_DELTA
+}

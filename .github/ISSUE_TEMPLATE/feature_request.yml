@@ -1,0 +1,14 @@
+name: Proposer une fonctionnalité
+description: Une idée pour améliorer Télécommande Orbitale
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Quel problème voulez-vous résoudre ?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Comment l'imaginez-vous ?
