@@ -77,6 +77,37 @@ class SettingsScreen extends ConsumerWidget {
               MaterialPageRoute<void>(builder: (_) => const ShortcutsScreen()),
             ),
           ),
+          _Section(l10n.sectionGamepad),
+          ListTile(
+            title: Text(l10n.padDeadzone),
+            subtitle: Text(l10n.padDeadzoneHint),
+            trailing: Text(
+              NumberFormat.percentPattern(l10n.localeName)
+                  .format(s.padDeadzone),
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Slider(
+              key: const Key('pad-deadzone'),
+              value: s.padDeadzone,
+              max: Settings.maxPadDeadzone,
+              divisions: 6,
+              onChanged: (v) => notifier.change(
+                // Pas de 5 % : évite 0,30000000000000004.
+                (s) => s.copyWith(padDeadzone: (v * 20).round() / 20),
+              ),
+            ),
+          ),
+          SwitchListTile(
+            title: Text(l10n.padRumble),
+            subtitle: Text(l10n.padRumbleHint),
+            value: s.padRumble,
+            onChanged: (v) => notifier.change((s) => s.copyWith(padRumble: v)),
+          ),
           _Section(l10n.sectionApp),
           ListTile(
             title: Text(l10n.language),

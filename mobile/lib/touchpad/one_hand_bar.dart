@@ -23,7 +23,7 @@ class OneHandBar extends StatelessWidget {
   final bool leftHanded;
   final bool naturalScroll;
   final bool haptics;
-  final List<ShortcutId> shortcuts;
+  final List<Shortcut> shortcuts;
 
   /// Hauteur de la barre : au moins 56 dp pour le pouce.
   static const barHeight = 64.0;
@@ -81,7 +81,7 @@ class OneHandBar extends StatelessWidget {
                   label: shortcutLabel(l10n, id),
                   onTap: () {
                     if (haptics) HapticFeedback.selectionClick();
-                    send(shortcutMessage(id));
+                    send(messageOf(id));
                   },
                 );
               },

@@ -11,6 +11,7 @@ import '../theme.dart';
 import 'pad_sender.dart';
 import 'pad_state.dart';
 import 'pad_status.dart';
+import 'rumble.dart';
 
 /// Manette Xbox plein écran, en paysage. Chaque commande suit ses propres
 /// doigts : plusieurs appuis en même temps fonctionnent.
@@ -23,12 +24,17 @@ class GamepadScreen extends ConsumerStatefulWidget {
 
 class _GamepadScreenState extends ConsumerState<GamepadScreen> {
   late final PadSender _sender;
+  late final Rumbler _rumbler;
+  late final RumbleNotifier _rumble;
   PadState _state = PadState.rest;
+  bool _vibrating = false;
 
   @override
   void initState() {
     super.initState();
     _sender = PadSender(ref.read(connectionProvider.notifier).send);
+    _rumbler = ref.read(rumblerProvider);
+    _rumble = ref.read(rumbleProvider.notifier);
     // Nouvel essai : l'avis d'une visite précédente ne vaut plus.
     Future.microtask(() {
       if (mounted) ref.read(padStatusProvider.notifier).clear();
@@ -43,9 +49,29 @@ class _GamepadScreenState extends ConsumerState<GamepadScreen> {
   @override
   void dispose() {
     _sender.end();
+    _rumbler.stop();
+    // Hors du démontage : Riverpod refuse une modification pendant celui-ci.
+    final rumble = _rumble;
+    Future.microtask(rumble.clear);
     SystemChrome.setPreferredOrientations(const []);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
+  }
+
+  /// Suit la dernière vibration demandée, tant que le réglage le permet et
+  /// que le PC est joignable.
+  void _applyRumble() {
+    final intensity = ref.read(rumbleProvider);
+    final allowed =
+        (ref.read(settingsProvider).value?.padRumble ?? true) &&
+        ref.read(connectionProvider) is Connected;
+    if (allowed && intensity > 0) {
+      _rumbler.start(intensity);
+      _vibrating = true;
+    } else if (_vibrating) {
+      _rumbler.stop();
+      _vibrating = false;
+    }
   }
 
   void _change(PadState Function(PadState) edit, {bool pressed = false}) {
@@ -84,6 +110,14 @@ class _GamepadScreenState extends ConsumerState<GamepadScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final status = ref.watch(padStatusProvider);
+    final deadzone = ref.watch(settingsProvider).value?.padDeadzone ?? 0.1;
+    ref
+      ..listen(rumbleProvider, (_, _) => _applyRumble())
+      ..listen(connectionProvider, (_, _) => _applyRumble())
+      ..listen(
+        settingsProvider.select((s) => s.value?.padRumble),
+        (_, _) => _applyRumble(),
+      );
 
     final face = _Diamond(
       top: _button('Y', PadButton.y),
@@ -140,7 +174,10 @@ class _GamepadScreenState extends ConsumerState<GamepadScreen> {
                         children: [
                           _Stick(
                             label: l10n.leftStick,
-                            onMoved: (o) => _change((s) => s.withLeftStick(o)),
+                            onMoved: (o) => _change(
+                              (s) =>
+                                  s.withLeftStick(applyDeadzone(o, deadzone)),
+                            ),
                           ),
                           dpad,
                         ],
@@ -152,7 +189,10 @@ class _GamepadScreenState extends ConsumerState<GamepadScreen> {
                           face,
                           _Stick(
                             label: l10n.rightStick,
-                            onMoved: (o) => _change((s) => s.withRightStick(o)),
+                            onMoved: (o) => _change(
+                              (s) =>
+                                  s.withRightStick(applyDeadzone(o, deadzone)),
+                            ),
                           ),
                         ],
                       ),
