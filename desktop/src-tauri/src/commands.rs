@@ -3,9 +3,9 @@
 use std::net::Ipv4Addr;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use orbitale_core::pairing::{qr_svg, PairingManager, PairingUri};
+use orbitale_core::pairing::{qr_svg, DeviceRecord, PairingManager, PairingUri};
 use serde::Serialize;
-use tauri::State;
+use tauri::{AppHandle, Emitter, State};
 
 use crate::state::AppState;
 
@@ -86,6 +86,78 @@ pub fn refresh_pairing(state: State<'_, AppState>) -> Result<PairingView, String
     view_from_state(&state, true)
 }
 
+/// Appareil appairé, tel qu'affiché dans la fenêtre.
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DeviceView {
+    pub id: String,
+    pub name: String,
+    pub paired_at: u64,
+    pub last_seen: Option<u64>,
+    pub connected: bool,
+}
+
+/// Appareils non révoqués, le plus récemment appairé d'abord.
+pub fn device_views(devices: Vec<DeviceRecord>, connected: Option<&str>) -> Vec<DeviceView> {
+    let mut views: Vec<DeviceView> = devices
+        .into_iter()
+        .map(|d| DeviceView {
+            connected: connected == Some(d.id.as_str()),
+            id: d.id,
+            name: d.name,
+            paired_at: d.paired_at,
+            last_seen: d.last_seen,
+        })
+        .collect();
+    views.sort_by_key(|v| std::cmp::Reverse(v.paired_at));
+    views
+}
+
+#[tauri::command]
+pub fn list_devices(state: State<'_, AppState>) -> Result<Vec<DeviceView>, String> {
+    let devices = state.pairing.lock().map_err(|e| e.to_string())?.devices();
+    Ok(device_views(
+        devices,
+        state.server.connected_device().as_deref(),
+    ))
+}
+
+/// Révoque un appareil : sa clé est refusée et sa session éventuelle fermée.
+#[tauri::command]
+pub fn revoke_device(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    id: String,
+) -> Result<bool, String> {
+    let revoked = state.pairing.lock().map_err(|e| e.to_string())?.revoke(&id);
+    state.server.kick(&id);
+    let _ = app.emit("devices-changed", ());
+    Ok(revoked)
+}
+
+#[tauri::command]
+pub fn get_autostart(app: AppHandle) -> Result<bool, String> {
+    use tauri_plugin_autostart::ManagerExt;
+    app.autolaunch().is_enabled().map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn set_autostart(app: AppHandle, enabled: bool) -> Result<(), String> {
+    use tauri_plugin_autostart::ManagerExt;
+    let launcher = app.autolaunch();
+    let result = if enabled {
+        launcher.enable()
+    } else {
+        launcher.disable()
+    };
+    result.map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn firewall_rule_present() -> bool {
+    crate::system::firewall_rule_present()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -109,6 +181,26 @@ mod tests {
         assert_eq!(view.port, 47_803);
         assert_eq!(view.expires_at, 1_300);
         assert!(view.svg.contains("<svg"));
+    }
+
+    #[test]
+    fn device_views_mark_the_connected_device() {
+        use orbitale_core::pairing::DeviceRecord;
+        let record = |id: &str, paired_at| DeviceRecord {
+            id: id.into(),
+            name: format!("Tel {id}"),
+            key_hash: String::new(),
+            paired_at,
+            last_seen: None,
+            revoked: false,
+        };
+        let views = device_views(vec![record("a", 10), record("b", 20)], Some("b"));
+        assert_eq!(views.len(), 2);
+        assert_eq!(views[0].id, "b", "most recently paired first");
+        assert!(views[0].connected);
+        assert!(!views[1].connected);
+        assert_eq!(views[1].name, "Tel a");
+        assert_eq!(views[1].paired_at, 10);
     }
 
     #[test]

@@ -95,11 +95,31 @@ pub enum ServerEvent {
 pub struct ServerHandle {
     pub port: u16,
     shutdown: CancellationToken,
+    shared: Arc<Shared>,
 }
 
 impl ServerHandle {
     pub fn stop(&self) {
         self.shutdown.cancel();
+    }
+
+    /// Ferme la session de `device_id` si c'est l'appareil connecté (après
+    /// une révocation, par exemple). Renvoie `true` si une session a été fermée.
+    pub fn kick(&self, device_id: &str) -> bool {
+        let active = self.shared.active.lock().expect("verrou de session");
+        match active.as_ref() {
+            Some(a) if a.device_id == device_id => {
+                a.cancel.cancel();
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// Identifiant de l'appareil actuellement connecté.
+    pub fn connected_device(&self) -> Option<String> {
+        let active = self.shared.active.lock().expect("verrou de session");
+        active.as_ref().map(|a| a.device_id.clone())
     }
 }
 
@@ -153,11 +173,15 @@ pub async fn start(
     });
     tokio::spawn(accept_loop(
         listener,
-        shared,
+        shared.clone(),
         TlsAcceptor::from(tls),
         shutdown.clone(),
     ));
-    Ok(ServerHandle { port, shutdown })
+    Ok(ServerHandle {
+        port,
+        shutdown,
+        shared,
+    })
 }
 
 async fn accept_loop(
