@@ -1,4 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Connexion au PC sur le réseau local (WSS). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Lecture du QR code d'appairage. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+
     <application
         android:label="orbitale"
         android:name="${applicationName}"

@@ -1,0 +1,185 @@
+/// Messages du protocole v1 (`docs/protocol.md`).
+library;
+
+/// Version du protocole envoyée dans `pair` et `hello`.
+const protoVersion = 1;
+
+enum MouseBtn { left, right, middle }
+
+enum BtnAction { click, down, up }
+
+enum KeyAction { press, down, up }
+
+enum Modifier { ctrl, alt, shift, meta }
+
+/// Message envoyé par le téléphone.
+sealed class ClientMessage {
+  const ClientMessage();
+
+  Map<String, Object?> toJson();
+}
+
+final class PairMsg extends ClientMessage {
+  const PairMsg({
+    required this.token,
+    required this.deviceId,
+    required this.deviceName,
+  });
+
+  final String token;
+  final String deviceId;
+  final String deviceName;
+
+  @override
+  Map<String, Object?> toJson() => {
+    't': 'pair',
+    'token': token,
+    'device': {'id': deviceId, 'name': deviceName},
+    'proto': protoVersion,
+  };
+}
+
+final class HelloMsg extends ClientMessage {
+  const HelloMsg({required this.deviceId, required this.deviceKey});
+
+  final String deviceId;
+  final String deviceKey;
+
+  @override
+  Map<String, Object?> toJson() => {
+    't': 'hello',
+    'deviceId': deviceId,
+    'deviceKey': deviceKey,
+    'proto': protoVersion,
+  };
+}
+
+final class MoveMsg extends ClientMessage {
+  const MoveMsg(this.dx, this.dy);
+
+  final double dx;
+  final double dy;
+
+  @override
+  Map<String, Object?> toJson() => {'t': 'm', 'dx': dx, 'dy': dy};
+}
+
+final class ButtonMsg extends ClientMessage {
+  const ButtonMsg(this.btn, this.a);
+
+  final MouseBtn btn;
+  final BtnAction a;
+
+  @override
+  Map<String, Object?> toJson() => {'t': 'b', 'btn': btn.name, 'a': a.name};
+}
+
+final class ScrollMsg extends ClientMessage {
+  const ScrollMsg(this.dx, this.dy);
+
+  final double dx;
+  final double dy;
+
+  @override
+  Map<String, Object?> toJson() => {'t': 's', 'dx': dx, 'dy': dy};
+}
+
+final class TextMsg extends ClientMessage {
+  const TextMsg(this.v);
+
+  final String v;
+
+  @override
+  Map<String, Object?> toJson() => {'t': 'txt', 'v': v};
+}
+
+final class KeyMsg extends ClientMessage {
+  const KeyMsg(this.key, this.mods, this.a);
+
+  /// Nom de touche (`enter`, `tab`…) ou un caractère unique.
+  final String key;
+  final List<Modifier> mods;
+  final KeyAction a;
+
+  @override
+  Map<String, Object?> toJson() => {
+    't': 'k',
+    'key': key,
+    'mods': [for (final m in mods) m.name],
+    'a': a.name,
+  };
+}
+
+final class PingMsg extends ClientMessage {
+  const PingMsg();
+
+  @override
+  Map<String, Object?> toJson() => {'t': 'ping'};
+}
+
+final class PongMsg extends ClientMessage {
+  const PongMsg();
+
+  @override
+  Map<String, Object?> toJson() => {'t': 'pong'};
+}
+
+/// Message reçu du PC.
+sealed class ServerMessage {
+  const ServerMessage();
+
+  /// Lève [FormatException] pour un message inconnu ou incomplet.
+  factory ServerMessage.fromJson(Map<String, Object?> json) {
+    T field<T>(Map<String, Object?> m, String key) {
+      final v = m[key];
+      if (v is! T) throw FormatException('champ « $key » invalide', json);
+      return v;
+    }
+
+    return switch (json['t']) {
+      'paired' => () {
+        final pc = field<Map<String, Object?>>(json, 'pc');
+        return PairedMsg(
+          deviceKey: field<String>(json, 'deviceKey'),
+          pcId: field<String>(pc, 'id'),
+          pcName: field<String>(pc, 'name'),
+        );
+      }(),
+      'welcome' => const WelcomeMsg(),
+      'error' => ErrorMsg(field<String>(json, 'code')),
+      'ping' => const ServerPing(),
+      'pong' => const ServerPong(),
+      _ => throw FormatException('message inconnu', json),
+    };
+  }
+}
+
+final class PairedMsg extends ServerMessage {
+  const PairedMsg({
+    required this.deviceKey,
+    required this.pcId,
+    required this.pcName,
+  });
+
+  final String deviceKey;
+  final String pcId;
+  final String pcName;
+}
+
+final class WelcomeMsg extends ServerMessage {
+  const WelcomeMsg();
+}
+
+final class ErrorMsg extends ServerMessage {
+  const ErrorMsg(this.code);
+
+  final String code;
+}
+
+final class ServerPing extends ServerMessage {
+  const ServerPing();
+}
+
+final class ServerPong extends ServerMessage {
+  const ServerPong();
+}

@@ -1,0 +1,95 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:orbitale/protocol/messages.dart';
+
+import 'fixtures.dart';
+
+const _deviceId = '4f1c2b7e-9a3d-4e5f-8b6a-1c2d3e4f5a6b';
+const _key = 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCde';
+
+/// Équivalent Dart de chaque fixture client que l'app sait produire.
+/// `key_no_mods_field` n'y figure pas : l'app envoie toujours `mods`.
+final Map<String, ClientMessage> _dartEquivalents = {
+  'pair': const PairMsg(
+    token: 'q3Z8xK2mN5pR7tV9wY1aBc',
+    deviceId: _deviceId,
+    deviceName: 'Pixel 9',
+  ),
+  'hello': const HelloMsg(deviceId: _deviceId, deviceKey: _key),
+  'move': const MoveMsg(12.5, -3),
+  'move_limit': const MoveMsg(1000, -1000),
+  'button_left_click': const ButtonMsg(MouseBtn.left, BtnAction.click),
+  'button_right_down': const ButtonMsg(MouseBtn.right, BtnAction.down),
+  'scroll': const ScrollMsg(0, 2),
+  'text_unicode': const TextMsg('Été 2026 🚀'),
+  'text_max': TextMsg('a' * 1024),
+  'key_enter': const KeyMsg('enter', [], KeyAction.press),
+  'key_ctrl_c': const KeyMsg('c', [Modifier.ctrl], KeyAction.press),
+  'key_shift_down': const KeyMsg('é', [
+    Modifier.shift,
+    Modifier.alt,
+  ], KeyAction.down),
+  'ping': const PingMsg(),
+  'pong': const PongMsg(),
+};
+
+void main() {
+  group('ClientMessage', () {
+    final fixtures = fixtureList('client_messages_valid.json');
+
+    for (final f in fixtures) {
+      final name = f['name']! as String;
+      final dart = _dartEquivalents[name];
+      if (dart == null) continue;
+      test('$name matches the shared fixture', () {
+        expect(dart.toJson(), equals(f['json']));
+      });
+    }
+
+    test('every fixture except key_no_mods_field has a Dart equivalent', () {
+      final names = fixtures.map((f) => f['name']).toSet()
+        ..remove('key_no_mods_field');
+      expect(names, equals(_dartEquivalents.keys.toSet()));
+    });
+  });
+
+  group('ServerMessage', () {
+    for (final f in fixtureList('server_messages.json')) {
+      test('${f['name']} is accepted', () {
+        expect(
+          () => ServerMessage.fromJson(f['json']! as Map<String, Object?>),
+          returnsNormally,
+        );
+      });
+    }
+
+    test('paired exposes key and pc', () {
+      final m = ServerMessage.fromJson({
+        't': 'paired',
+        'deviceKey': _key,
+        'pc': {'id': 'pc-1', 'name': 'Bureau'},
+      });
+      expect(m, isA<PairedMsg>());
+      m as PairedMsg;
+      expect((m.deviceKey, m.pcId, m.pcName), (_key, 'pc-1', 'Bureau'));
+    });
+
+    test('error exposes its code', () {
+      final m = ServerMessage.fromJson({'t': 'error', 'code': 'expired'});
+      expect((m as ErrorMsg).code, 'expired');
+    });
+
+    test('unknown type throws FormatException', () {
+      expect(
+        () => ServerMessage.fromJson({'t': 'nope'}),
+        throwsFormatException,
+      );
+    });
+
+    test('paired without pc throws FormatException', () {
+      expect(
+        () => ServerMessage.fromJson({'t': 'paired', 'deviceKey': _key}),
+        throwsFormatException,
+      );
+    });
+  });
+}

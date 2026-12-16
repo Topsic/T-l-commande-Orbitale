@@ -11,14 +11,15 @@ abstract final class OrbitaleColors {
 
 /// Thème sombre « orbital » de l'app.
 ThemeData orbitaleTheme() {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: OrbitaleColors.accentDeep,
-    brightness: Brightness.dark,
-  ).copyWith(
-    primary: OrbitaleColors.accent,
-    secondary: OrbitaleColors.sun,
-    surface: OrbitaleColors.surface,
-  );
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: OrbitaleColors.accentDeep,
+        brightness: Brightness.dark,
+      ).copyWith(
+        primary: OrbitaleColors.accent,
+        secondary: OrbitaleColors.sun,
+        surface: OrbitaleColors.surface,
+      );
   return ThemeData(
     colorScheme: scheme,
     scaffoldBackgroundColor: OrbitaleColors.background,
