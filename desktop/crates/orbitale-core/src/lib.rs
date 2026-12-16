@@ -1,5 +1,7 @@
 //! Logique de l'appli PC Télécommande Orbitale, indépendante de Tauri.
 
+pub mod protocol;
+
 /// Version de la bibliothèque (celle du workspace).
 pub fn version() -> &'static str {
     env!("CARGO_PKG_VERSION")
