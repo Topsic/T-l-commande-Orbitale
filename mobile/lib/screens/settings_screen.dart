@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../settings/settings.dart';
+import 'appearance_picker.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -19,6 +20,8 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
+          _Section(l10n.sectionAppearance),
+          const AppearancePicker(),
           _Section(l10n.sectionTouchpad),
           ListTile(
             title: Text(l10n.sensitivity),

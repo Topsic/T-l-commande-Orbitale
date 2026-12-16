@@ -93,5 +93,27 @@
       "token": "q3Z8xK2mN5pR7tV9wY1aBc",
       "proto": 1
     }
+  },
+  {
+    "name": "theme_bad_accent",
+    "json": {
+      "t": "theme",
+      "id": "orbit",
+      "accent": "red"
+    }
+  },
+  {
+    "name": "theme_bad_id",
+    "json": {
+      "t": "theme",
+      "id": "Orbit!"
+    }
+  },
+  {
+    "name": "theme_empty_id",
+    "json": {
+      "t": "theme",
+      "id": ""
+    }
   }
 ]

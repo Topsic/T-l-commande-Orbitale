@@ -89,6 +89,11 @@ pub enum ServerEvent {
     Replaced {
         device_id: String,
     },
+    /// Le téléphone connecté a choisi un thème.
+    Theme {
+        id: String,
+        accent: Option<String>,
+    },
 }
 
 /// Serveur démarré ; il s'arrête quand la poignée est abandonnée.

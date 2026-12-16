@@ -1,11 +1,17 @@
-//! Messages du protocole v1 (voir `docs/protocol.md`, §4).
+//! Messages du protocole v2 (voir `docs/protocol.md`, §4).
 
 use serde::{Deserialize, Serialize};
 
 use super::keys::{BtnAction, KeyAction, KeyName, Modifier, MouseBtn};
 
 /// Version du protocole parlée par cette appli.
-pub const PROTO_VERSION: u32 = 1;
+pub const PROTO_VERSION: u32 = 2;
+
+/// Plus ancienne version encore acceptée (téléphones pas encore à jour).
+pub const MIN_PROTO_VERSION: u32 = 1;
+
+/// Longueur maximale d'un identifiant de thème.
+pub const MAX_THEME_ID: usize = 32;
 
 /// Amplitude maximale d'un déplacement ou d'un défilement, par message.
 pub const MAX_DELTA: f32 = 1000.0;
@@ -66,6 +72,12 @@ pub enum ClientMsg {
         mods: Vec<Modifier>,
         a: KeyAction,
     },
+    /// Thème choisi sur le téléphone, pour la fenêtre du PC (v2).
+    Theme {
+        id: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        accent: Option<String>,
+    },
     Ping,
     Pong,
 }
@@ -125,10 +137,26 @@ impl ClientMsg {
                     return Err(ProtocolError::OutOfRange("txt.v"));
                 }
             }
+            ClientMsg::Theme { id, accent } => {
+                let id_ok = !id.is_empty()
+                    && id.len() <= MAX_THEME_ID
+                    && id.chars().all(|c| c.is_ascii_lowercase());
+                if !id_ok {
+                    return Err(ProtocolError::OutOfRange("theme.id"));
+                }
+                if accent.as_deref().is_some_and(|a| !is_hex_color(a)) {
+                    return Err(ProtocolError::OutOfRange("theme.accent"));
+                }
+            }
             _ => {}
         }
         Ok(())
     }
+}
+
+/// `#rrggbb`, chiffres hexadécimaux.
+fn is_hex_color(s: &str) -> bool {
+    s.len() == 7 && s.starts_with('#') && s[1..].chars().all(|c| c.is_ascii_hexdigit())
 }
 
 fn delta_ok(v: f32) -> bool {

@@ -75,7 +75,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
         overlayBuilder: (context, constraints) => Stack(
           fit: StackFit.expand,
           children: [
-            const IgnorePointer(child: CustomPaint(painter: _Viewfinder())),
+            IgnorePointer(
+              child: CustomPaint(painter: _Viewfinder(context.palette.accent)),
+            ),
             Positioned(
               left: 32,
               right: 32,
@@ -98,7 +100,9 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen> {
 
 /// Assombrit l'image autour d'un carré de visée et en marque les coins.
 class _Viewfinder extends CustomPainter {
-  const _Viewfinder();
+  const _Viewfinder(this.accent);
+
+  final Color accent;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -121,7 +125,7 @@ class _Viewfinder extends CustomPainter {
 
     const arm = 28.0;
     final corner = Paint()
-      ..color = OrbitaleColors.accent
+      ..color = accent
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4
       ..strokeCap = StrokeCap.round;
@@ -144,5 +148,5 @@ class _Viewfinder extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Viewfinder oldDelegate) => false;
+  bool shouldRepaint(_Viewfinder oldDelegate) => oldDelegate.accent != accent;
 }
