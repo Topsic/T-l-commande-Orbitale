@@ -481,5 +481,73 @@
   "padRumbleHint": "Le téléphone vibre quand le jeu fait vibrer la manette",
   "@padRumbleHint": {
     "description": "Explication des vibrations"
+  },
+  "modShift": "Maj",
+  "@modShift": {
+    "description": "Touche Maj (Shift) sur un clavier français"
+  },
+  "keySpace": "Espace",
+  "@keySpace": {
+    "description": "Barre d'espace"
+  },
+  "keyHome": "Début",
+  "@keyHome": {
+    "description": "Touche Début (Home)"
+  },
+  "keyEnd": "Fin",
+  "@keyEnd": {
+    "description": "Touche Fin (End)"
+  },
+  "keyPageUp": "Page préc.",
+  "@keyPageUp": {
+    "description": "Touche Page précédente"
+  },
+  "keyPageDown": "Page suiv.",
+  "@keyPageDown": {
+    "description": "Touche Page suivante"
+  },
+  "keyPrintScreen": "Impr. écran",
+  "@keyPrintScreen": {
+    "description": "Touche Impression écran"
+  },
+  "customNew": "Nouveau raccourci",
+  "@customNew": {
+    "description": "Bouton qui crée un raccourci personnel"
+  },
+  "customEditTitle": "Raccourci personnel",
+  "@customEditTitle": {
+    "description": "Titre de la feuille d'édition"
+  },
+  "customName": "Nom",
+  "@customName": {
+    "description": "Champ du nom du raccourci"
+  },
+  "customCombo": "Touches",
+  "@customCombo": {
+    "description": "Type de raccourci : combinaison de touches"
+  },
+  "customText": "Texte",
+  "@customText": {
+    "description": "Type de raccourci : texte à taper"
+  },
+  "customKey": "Touche",
+  "@customKey": {
+    "description": "Choix de la touche"
+  },
+  "customTextField": "Texte à taper",
+  "@customTextField": {
+    "description": "Champ du texte du raccourci"
+  },
+  "customSave": "Enregistrer",
+  "@customSave": {
+    "description": "Bouton d'enregistrement"
+  },
+  "customDelete": "Supprimer",
+  "@customDelete": {
+    "description": "Bouton de suppression"
+  },
+  "customLongPressHint": "Appui long sur un raccourci personnel pour le modifier.",
+  "@customLongPressHint": {
+    "description": "Aide sous la liste des raccourcis"
   }
 }

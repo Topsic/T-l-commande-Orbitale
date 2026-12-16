@@ -119,5 +119,22 @@
   "padDeadzone": "Stick dead zone",
   "padDeadzoneHint": "Ignores small thumb movements at rest",
   "padRumble": "Gamepad vibration",
-  "padRumbleHint": "The phone vibrates when the game rumbles the gamepad"
+  "padRumbleHint": "The phone vibrates when the game rumbles the gamepad",
+  "modShift": "Shift",
+  "keySpace": "Space",
+  "keyHome": "Home",
+  "keyEnd": "End",
+  "keyPageUp": "Page Up",
+  "keyPageDown": "Page Down",
+  "keyPrintScreen": "Print Screen",
+  "customNew": "New shortcut",
+  "customEditTitle": "Custom shortcut",
+  "customName": "Name",
+  "customCombo": "Keys",
+  "customText": "Text",
+  "customKey": "Key",
+  "customTextField": "Text to type",
+  "customSave": "Save",
+  "customDelete": "Delete",
+  "customLongPressHint": "Long-press a custom shortcut to edit it."
 }
