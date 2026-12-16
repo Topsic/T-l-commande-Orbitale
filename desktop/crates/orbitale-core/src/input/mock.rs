@@ -17,6 +17,8 @@ pub enum Call {
 #[derive(Debug, Default)]
 pub struct MockBackend {
     pub calls: Vec<Call>,
+    /// Fait échouer chaque appel à `key` (après l'avoir enregistré).
+    pub fail_keys: bool,
 }
 
 impl InputBackend for MockBackend {
@@ -38,6 +40,9 @@ impl InputBackend for MockBackend {
     }
     fn key(&mut self, k: &KeyName, down: bool) -> anyhow::Result<()> {
         self.calls.push(Call::Key(*k, down));
+        if self.fail_keys {
+            anyhow::bail!("injection refusée");
+        }
         Ok(())
     }
     fn modifier(&mut self, m: Modifier, down: bool) -> anyhow::Result<()> {

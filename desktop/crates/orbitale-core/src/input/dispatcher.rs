@@ -80,49 +80,69 @@ impl<B: InputBackend> Dispatcher<B> {
                 }
             },
             InputCommand::Text(s) => self.backend.text(&s)?,
-            InputCommand::Key { key, mods, action } => {
-                if matches!(action, KeyAction::Press | KeyAction::Down) {
-                    for m in &mods {
-                        self.backend.modifier(*m, true)?;
-                        hold(&mut self.held_mods, *m);
-                    }
-                    self.backend.key(&key, true)?;
-                    hold(&mut self.held_keys, key);
-                }
-                if matches!(action, KeyAction::Press | KeyAction::Up) {
-                    self.backend.key(&key, false)?;
-                    self.held_keys.retain(|k| *k != key);
-                    for m in mods.iter().rev() {
-                        self.backend.modifier(*m, false)?;
-                        self.held_mods.retain(|h| h != m);
-                    }
-                }
-            }
+            InputCommand::Key { key, mods, action } => self.key(key, &mods, action)?,
             InputCommand::ReleaseAll => self.release_all()?,
         }
         Ok(())
     }
 
+    /// Appui, enfoncement ou relâchement d'une touche avec ses modificateurs.
+    ///
+    /// Chaque étape est tentée même si une précédente a échoué : un appui
+    /// complet relâche toujours ce qu'il a enfoncé (sinon Ctrl resterait tenu
+    /// pour toute la session). La première erreur est rendue.
+    fn key(&mut self, key: KeyName, mods: &[Modifier], action: KeyAction) -> anyhow::Result<()> {
+        let mut errors = FirstError::default();
+        if matches!(action, KeyAction::Press | KeyAction::Down) {
+            for m in mods {
+                errors.note(self.backend.modifier(*m, true));
+                hold(&mut self.held_mods, *m);
+            }
+            errors.note(self.backend.key(&key, true));
+            hold(&mut self.held_keys, key);
+        }
+        if matches!(action, KeyAction::Press | KeyAction::Up) {
+            errors.note(self.backend.key(&key, false));
+            self.held_keys.retain(|k| *k != key);
+            for m in mods.iter().rev() {
+                errors.note(self.backend.modifier(*m, false));
+                self.held_mods.retain(|h| h != m);
+            }
+        }
+        errors.into_result()
+    }
+
     /// Relâche tout ce qui est tenu. Continue même si un relâchement échoue.
     fn release_all(&mut self) -> anyhow::Result<()> {
-        let mut first_err = None;
-        let mut note = |r: anyhow::Result<()>| {
-            if let Err(e) = r {
-                first_err.get_or_insert(e);
-            }
-        };
+        let mut errors = FirstError::default();
         for key in std::mem::take(&mut self.held_keys).iter().rev() {
-            note(self.backend.key(key, false));
+            errors.note(self.backend.key(key, false));
         }
         for btn in std::mem::take(&mut self.held_buttons) {
-            note(self.backend.button(btn, false));
+            errors.note(self.backend.button(btn, false));
         }
         for m in std::mem::take(&mut self.held_mods).into_iter().rev() {
-            note(self.backend.modifier(m, false));
+            errors.note(self.backend.modifier(m, false));
         }
         self.moves = Accumulator::default();
         self.scrolls = Accumulator::default();
-        first_err.map_or(Ok(()), Err)
+        errors.into_result()
+    }
+}
+
+/// Garde la première erreur d'une suite d'appels qu'on mène jusqu'au bout.
+#[derive(Default)]
+struct FirstError(Option<anyhow::Error>);
+
+impl FirstError {
+    fn note(&mut self, r: anyhow::Result<()>) {
+        if let Err(e) = r {
+            self.0.get_or_insert(e);
+        }
+    }
+
+    fn into_result(self) -> anyhow::Result<()> {
+        self.0.map_or(Ok(()), Err)
     }
 }
 
@@ -283,5 +303,37 @@ mod tests {
         let mut d = dispatcher();
         d.apply(InputCommand::ReleaseAll).unwrap();
         assert!(calls(&d).is_empty());
+    }
+
+    #[test]
+    fn press_releases_modifiers_even_if_key_fails() {
+        let mut d = Dispatcher::new(MockBackend {
+            fail_keys: true,
+            ..MockBackend::default()
+        });
+        let result = d.apply(InputCommand::Key {
+            key: KeyName::Char('c'),
+            mods: vec![Modifier::Ctrl, Modifier::Shift],
+            action: KeyAction::Press,
+        });
+        assert!(result.is_err(), "the failure is still reported");
+        let released: Vec<_> = calls(&d)
+            .iter()
+            .filter(|c| matches!(c, Call::Mod(_, false)))
+            .cloned()
+            .collect();
+        assert_eq!(
+            released,
+            [
+                Call::Mod(Modifier::Shift, false),
+                Call::Mod(Modifier::Ctrl, false),
+            ]
+        );
+        // Plus rien n'est retenu : la déconnexion ne relâche aucun modificateur.
+        let before = calls(&d).len();
+        let _ = d.apply(InputCommand::ReleaseAll);
+        assert!(!calls(&d)[before..]
+            .iter()
+            .any(|c| matches!(c, Call::Mod(..))));
     }
 }
