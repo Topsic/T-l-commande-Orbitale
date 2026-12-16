@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../connection/connection_controller.dart';
+import '../gamepad/gamepad_screen.dart';
 import '../keyboard/keyboard_panel.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../settings/settings.dart';
+import '../touchpad/one_hand_bar.dart';
 import '../touchpad/touchpad_view.dart';
 
 /// Garde l'écran allumé (true) ou rend la main au système (false).
@@ -80,6 +82,13 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
             : null,
         actions: [
           IconButton(
+            tooltip: l10n.gamepad,
+            icon: const Icon(Icons.sports_esports_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const GamepadScreen()),
+            ),
+          ),
+          IconButton(
             tooltip: l10n.keyboard,
             isSelected: _keyboardOpen,
             icon: const Icon(Icons.keyboard_outlined),
@@ -103,7 +112,12 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
           children: [
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  4,
+                  16,
+                  settings.oneHand ? 0 : 16,
+                ),
                 child: TouchpadView(
                   send: ref.read(connectionProvider.notifier).send,
                   sensitivity: settings.sensitivity,
@@ -113,6 +127,14 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                 ),
               ),
             ),
+            if (settings.oneHand && !_keyboardOpen)
+              OneHandBar(
+                send: ref.read(connectionProvider.notifier).send,
+                leftHanded: settings.leftHanded,
+                naturalScroll: settings.naturalScroll,
+                haptics: settings.haptics,
+                shortcuts: settings.shortcuts,
+              ),
             if (_keyboardOpen)
               KeyboardPanel(send: ref.read(connectionProvider.notifier).send),
           ],

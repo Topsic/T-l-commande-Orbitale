@@ -2,6 +2,8 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { ExpiryWatcher } from "./expiry.ts";
+import { padBanner, type PadStatus } from "./pad.ts";
+import { applyTheme, type ThemeChoice } from "./themes.ts";
 
 interface PairingView {
   svg: string;
@@ -44,6 +46,7 @@ const refreshButton = $<HTMLButtonElement>("#refresh");
 const deviceList = $<HTMLUListElement>("#devices");
 const noDevices = $<HTMLElement>("#no-devices");
 const firewallBanner = $<HTMLElement>("#firewall");
+const padBannerEl = $<HTMLElement>("#pad-banner");
 const autostart = $<HTMLInputElement>("#autostart");
 
 const emptyText = noDevices.textContent ?? "";
@@ -183,8 +186,20 @@ void listen("pairing-changed", () => void load("get_pairing"));
 void listen<DevicePayload>("device-connected", ({ payload }) => {
   showStatus(payload.name ?? payload.deviceId);
 });
-void listen<DevicePayload>("device-disconnected", () => showStatus(null));
+void listen<DevicePayload>("device-disconnected", () => {
+  showStatus(null);
+  padBannerEl.hidden = true;
+});
 void listen("devices-changed", () => void loadDevices());
+void listen<PadStatus>("pad-unavailable", ({ payload }) => {
+  const banner = padBanner(payload);
+  $<HTMLElement>("#pad-title").textContent = banner.title;
+  $<HTMLElement>("#pad-detail").textContent = banner.detail;
+  padBannerEl.hidden = false;
+});
+// Le téléphone choisit le thème ; le dernier reçu est gardé par le PC.
+void listen<ThemeChoice>("theme-changed", ({ payload }) => applyTheme(payload));
+invoke<ThemeChoice>("get_theme").then(applyTheme, () => {});
 
 void load("get_pairing");
 void loadDevices();

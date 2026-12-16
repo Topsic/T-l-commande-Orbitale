@@ -2,6 +2,7 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:orbitale/connection/connection_controller.dart';
+import 'package:orbitale/gamepad/pad_status.dart';
 import 'package:orbitale/protocol/messages.dart';
 import 'package:orbitale/protocol/pairing_uri.dart';
 import 'package:orbitale/storage/known_pcs_store.dart';
@@ -142,6 +143,22 @@ void main() {
     socket.push({'t': 'ping'});
     await Future<void>.delayed(Duration.zero);
     expect(socket.sent.last, {'t': 'pong'});
+  });
+
+  test('a padStatus from the PC is kept for the gamepad screen', () async {
+    final t = setUpContainer();
+    late FakeSocket socket;
+    t.connector.willConnect(
+      '192.168.1.20',
+      () => socket = FakeSocket(reply: pairedReply),
+    );
+    await t.container.read(connectionProvider.notifier).pair(uri);
+    expect(t.container.read(padStatusProvider), isNull);
+    socket.push({'t': 'padStatus', 'state': 'no_driver'});
+    await Future<void>.delayed(Duration.zero);
+    expect(t.container.read(padStatusProvider), 'no_driver');
+    t.container.read(padStatusProvider.notifier).clear();
+    expect(t.container.read(padStatusProvider), isNull);
   });
 
   test('reconnects_on_resume', () async {

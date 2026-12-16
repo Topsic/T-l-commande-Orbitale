@@ -93,5 +93,87 @@
       "token": "q3Z8xK2mN5pR7tV9wY1aBc",
       "proto": 1
     }
+  },
+  {
+    "name": "theme_bad_accent",
+    "json": {
+      "t": "theme",
+      "id": "orbit",
+      "accent": "red"
+    }
+  },
+  {
+    "name": "theme_bad_id",
+    "json": {
+      "t": "theme",
+      "id": "Orbit!"
+    }
+  },
+  {
+    "name": "theme_empty_id",
+    "json": {
+      "t": "theme",
+      "id": ""
+    }
+  },
+  {
+    "name": "key_wrong_case",
+    "json": {
+      "t": "k",
+      "key": "VolumeUp",
+      "mods": [],
+      "a": "press"
+    }
+  },
+  {
+    "name": "pad_axis_out_of_range",
+    "json": {
+      "t": "pad",
+      "b": 0,
+      "lx": 1.5,
+      "ly": 0,
+      "rx": 0,
+      "ry": 0,
+      "lt": 0,
+      "rt": 0
+    }
+  },
+  {
+    "name": "pad_trigger_negative",
+    "json": {
+      "t": "pad",
+      "b": 0,
+      "lx": 0,
+      "ly": 0,
+      "rx": 0,
+      "ry": 0,
+      "lt": -0.1,
+      "rt": 0
+    }
+  },
+  {
+    "name": "pad_unknown_button",
+    "json": {
+      "t": "pad",
+      "b": 2048,
+      "lx": 0,
+      "ly": 0,
+      "rx": 0,
+      "ry": 0,
+      "lt": 0,
+      "rt": 0
+    }
+  },
+  {
+    "name": "pad_missing_axis",
+    "json": {
+      "t": "pad",
+      "b": 0,
+      "lx": 0,
+      "ly": 0,
+      "rx": 0,
+      "lt": 0,
+      "rt": 0
+    }
   }
 ]

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:orbitale/gamepad/pad_state.dart';
 import 'package:orbitale/protocol/messages.dart';
 
 import 'fixtures.dart';
@@ -8,6 +9,7 @@ const _key = 'AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCde';
 
 /// Équivalent Dart de chaque fixture client que l'app sait produire.
 /// `key_no_mods_field` n'y figure pas : l'app envoie toujours `mods`.
+/// `hello_proto1` non plus : c'est un téléphone resté en v1.
 final Map<String, ClientMessage> _dartEquivalents = {
   'pair': const PairMsg(
     token: 'q3Z8xK2mN5pR7tV9wY1aBc',
@@ -30,6 +32,19 @@ final Map<String, ClientMessage> _dartEquivalents = {
   ], KeyAction.down),
   'ping': const PingMsg(),
   'pong': const PongMsg(),
+  'key_volume_up': const KeyMsg('volumeUp', [], KeyAction.press),
+  'key_meta_d': const KeyMsg('d', [Modifier.meta], KeyAction.press),
+  'theme': const ThemeMsg('nebula', accent: '#a78bfa'),
+  'theme_default_accent': const ThemeMsg('orbit'),
+  'pad': const PadState(
+    buttons: PadButton.a | PadButton.up,
+    lx: 0.5,
+    ly: -1,
+    ry: 1,
+    rt: 1,
+  ).toMessage(),
+  'pad_rest': PadState.rest.toMessage(),
+  'pad_end': const PadEndMsg(),
 };
 
 void main() {
@@ -45,9 +60,10 @@ void main() {
       });
     }
 
-    test('every fixture except key_no_mods_field has a Dart equivalent', () {
+    test('every fixture a current phone sends has a Dart equivalent', () {
       final names = fixtures.map((f) => f['name']).toSet()
-        ..remove('key_no_mods_field');
+        ..remove('key_no_mods_field')
+        ..remove('hello_proto1');
       expect(names, equals(_dartEquivalents.keys.toSet()));
     });
   });
@@ -71,6 +87,14 @@ void main() {
       expect(m, isA<PairedMsg>());
       m as PairedMsg;
       expect((m.deviceKey, m.pcId, m.pcName), (_key, 'pc-1', 'Bureau'));
+    });
+
+    test('padStatus exposes its state', () {
+      final m = ServerMessage.fromJson({
+        't': 'padStatus',
+        'state': 'no_driver',
+      });
+      expect((m as PadStatusMsg).state, 'no_driver');
     });
 
     test('error exposes its code', () {

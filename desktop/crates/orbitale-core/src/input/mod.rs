@@ -1,8 +1,10 @@
-//! Injection de la souris et du clavier.
+//! Injection de la souris, du clavier et de la manette.
 
 pub mod dispatcher;
 pub mod enigo_backend;
+pub mod gamepad;
 pub mod mock;
+pub mod pacer;
 pub mod worker;
 
 pub use dispatcher::Dispatcher;

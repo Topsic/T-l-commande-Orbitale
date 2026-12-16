@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:orbitale/app.dart';
 import 'package:orbitale/connection/connection_controller.dart';
+import 'package:orbitale/gamepad/gamepad_screen.dart';
 import 'package:orbitale/protocol/messages.dart';
 import 'package:orbitale/screens/remote_screen.dart';
 import 'package:orbitale/storage/known_pcs_store.dart';
@@ -29,9 +30,10 @@ class ScriptedController extends ConnectionController {
 
 Future<ScriptedController> pumpApp(
   WidgetTester tester,
-  ConnState initial,
-) async {
-  SharedPreferences.setMockInitialValues({});
+  ConnState initial, {
+  Map<String, Object> prefs = const {},
+}) async {
+  SharedPreferences.setMockInitialValues(prefs);
   final controller = ScriptedController(initial);
   final wakelock = <bool>[];
   await tester.pumpWidget(
@@ -142,5 +144,54 @@ void main() {
     tester.testTextInput.enterText(' x');
     await tester.pump();
     expect(c.sent.last, {'t': 'txt', 'v': 'x'});
+  });
+
+  testWidgets('the theme is sent once on connecting', (tester) async {
+    final c = await pumpApp(tester, const Idle());
+    c.set(const Connected('Bureau'));
+    await tester.pumpAndSettle();
+    expect(c.sent.where((m) => m['t'] == 'theme'), hasLength(1));
+  });
+
+  testWidgets('the one-hand bar is hidden by default', (tester) async {
+    final c = await pumpApp(tester, const Idle());
+    c.set(const Connected('Bureau'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Clic gauche'), findsNothing);
+  });
+
+  testWidgets('one-hand mode shows the bar and its shortcuts', (tester) async {
+    final c = await pumpApp(
+      tester,
+      const Idle(),
+      prefs: {'settings.oneHand': true},
+    );
+    c.set(const Connected('Bureau'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('touchpad')), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Clic droit'));
+    await tester.tap(find.bySemanticsLabel('Copier'));
+    expect(c.sent.where((m) => m['t'] != 'theme'), [
+      {'t': 'b', 'btn': 'right', 'a': 'click'},
+      {
+        't': 'k',
+        'key': 'c',
+        'mods': ['ctrl'],
+        'a': 'press',
+      },
+    ]);
+  });
+
+  testWidgets('the gamepad button opens the gamepad', (tester) async {
+    final c = await pumpApp(tester, const Idle());
+    c.set(const Connected('Bureau'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Manette'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GamepadScreen), findsOneWidget);
+    await tester.tap(find.byTooltip('Retour'));
+    await tester.pumpAndSettle();
+    expect(find.byType(RemoteScreen), findsOneWidget);
+    expect(c.sent.last, {'t': 'padEnd'});
   });
 }

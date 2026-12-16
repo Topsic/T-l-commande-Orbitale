@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../settings/settings.dart';
+import 'appearance_picker.dart';
+import 'shortcuts_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -19,6 +21,8 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
+          _Section(l10n.sectionAppearance),
+          const AppearancePicker(),
           _Section(l10n.sectionTouchpad),
           ListTile(
             title: Text(l10n.sensitivity),
@@ -51,6 +55,27 @@ class SettingsScreen extends ConsumerWidget {
             title: Text(l10n.haptics),
             value: s.haptics,
             onChanged: (v) => notifier.change((s) => s.copyWith(haptics: v)),
+          ),
+          _Section(l10n.sectionOneHand),
+          SwitchListTile(
+            title: Text(l10n.oneHandMode),
+            subtitle: Text(l10n.oneHandModeHint),
+            value: s.oneHand,
+            onChanged: (v) => notifier.change((s) => s.copyWith(oneHand: v)),
+          ),
+          SwitchListTile(
+            title: Text(l10n.leftHanded),
+            subtitle: Text(l10n.leftHandedHint),
+            value: s.leftHanded,
+            onChanged: (v) => notifier.change((s) => s.copyWith(leftHanded: v)),
+          ),
+          ListTile(
+            title: Text(l10n.shortcutsTitle),
+            subtitle: Text(l10n.shortcutsCount(s.shortcuts.length)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ShortcutsScreen()),
+            ),
           ),
           _Section(l10n.sectionApp),
           ListTile(

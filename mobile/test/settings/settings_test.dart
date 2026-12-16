@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Locale;
+import 'package:material_ui/material_ui.dart' show Color, Locale;
 import 'package:orbitale/settings/settings.dart';
+import 'package:orbitale/shortcuts/shortcuts.dart';
+import 'package:orbitale/theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -59,5 +61,92 @@ void main() {
     addTearDown(c.dispose);
     final s = await c.read(settingsProvider.future);
     expect(s.sensitivity, Settings.maxSensitivity);
+  });
+
+  test('theme defaults to orbit with its own accent', () async {
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    final s = await c.read(settingsProvider.future);
+    expect(s.themeId, ThemeId.orbit);
+    expect(s.accent, isNull);
+  });
+
+  test('theme and accent persist, and the accent can be reset', () async {
+    final first = ProviderContainer();
+    await first.read(settingsProvider.future);
+    await first
+        .read(settingsProvider.notifier)
+        .change(
+          (s) => s.copyWith(
+            themeId: ThemeId.solar,
+            accent: const Color(0xFFFF7AC6),
+          ),
+        );
+    first.dispose();
+
+    final second = ProviderContainer();
+    addTearDown(second.dispose);
+    var s = await second.read(settingsProvider.future);
+    expect(s.themeId, ThemeId.solar);
+    expect(s.accent, const Color(0xFFFF7AC6));
+
+    await second
+        .read(settingsProvider.notifier)
+        .change((s) => s.copyWith(clearAccent: true));
+    s = second.read(settingsProvider).value!;
+    expect(s.accent, isNull);
+  });
+
+  test('an unknown stored theme falls back to orbit', () async {
+    SharedPreferences.setMockInitialValues({'settings.theme': 'disco'});
+    final c = ProviderContainer();
+    addTearDown(c.dispose);
+    expect((await c.read(settingsProvider.future)).themeId, ThemeId.orbit);
+  });
+
+  test(
+    'one-hand mode is off, right-handed, with the default shortcuts',
+    () async {
+      final c = ProviderContainer();
+      addTearDown(c.dispose);
+      final s = await c.read(settingsProvider.future);
+      expect(s.oneHand, isFalse);
+      expect(s.leftHanded, isFalse);
+      expect(s.shortcuts, defaultShortcuts);
+    },
+  );
+
+  test('one-hand settings persist, shortcut order included', () async {
+    final first = ProviderContainer();
+    await first.read(settingsProvider.future);
+    await first
+        .read(settingsProvider.notifier)
+        .change(
+          (s) => s.copyWith(
+            oneHand: true,
+            leftHanded: true,
+            shortcuts: const [ShortcutId.mute, ShortcutId.copy],
+          ),
+        );
+    first.dispose();
+
+    final second = ProviderContainer();
+    addTearDown(second.dispose);
+    final s = await second.read(settingsProvider.future);
+    expect(s.oneHand, isTrue);
+    expect(s.leftHanded, isTrue);
+    expect(s.shortcuts, [ShortcutId.mute, ShortcutId.copy]);
+  });
+
+  test('an empty shortcut list stays empty', () async {
+    final first = ProviderContainer();
+    await first.read(settingsProvider.future);
+    await first
+        .read(settingsProvider.notifier)
+        .change((s) => s.copyWith(shortcuts: const []));
+    first.dispose();
+    final second = ProviderContainer();
+    addTearDown(second.dispose);
+    expect((await second.read(settingsProvider.future)).shortcuts, isEmpty);
   });
 }

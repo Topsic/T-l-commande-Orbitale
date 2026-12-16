@@ -1,5 +1,6 @@
 //! État partagé de l'appli : appairage, serveur et identité.
 
+use orbitale_core::input::gamepad::PadBackend;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 
@@ -12,12 +13,14 @@ use orbitale_core::tls::{fingerprint, load_or_create_identity, server_config};
 use tokio::sync::mpsc;
 
 use crate::commands::PairingContext;
+use crate::theme::ThemeStore;
 
 pub struct AppState {
     pub pairing: Arc<Mutex<PairingManager>>,
     pub server: ServerHandle,
     pub identity_fp: String,
     pub pc_name: String,
+    pub theme: ThemeStore,
 }
 
 impl AppState {
@@ -46,6 +49,7 @@ impl AppState {
             pairing.clone(),
             input,
             events_tx,
+            pad_backend(),
         )
         .await?;
         let state = Self {
@@ -53,6 +57,7 @@ impl AppState {
             server,
             identity_fp,
             pc_name,
+            theme: ThemeStore::new(data_dir),
         };
         Ok((state, events))
     }
@@ -82,4 +87,12 @@ fn pc_name() -> String {
     std::env::var("COMPUTERNAME")
         .or_else(|_| std::env::var("HOSTNAME"))
         .unwrap_or_else(|_| "PC".to_owned())
+}
+
+/// Manettes ViGEmBus sous Windows ; ailleurs, pilote toujours absent.
+fn pad_backend() -> Arc<dyn PadBackend> {
+    #[cfg(windows)]
+    return Arc::new(orbitale_core::input::gamepad::VigemPads);
+    #[cfg(not(windows))]
+    return Arc::new(orbitale_core::input::gamepad::NoPads);
 }

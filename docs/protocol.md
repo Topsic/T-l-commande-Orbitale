@@ -1,8 +1,13 @@
-# Protocole Télécommande Orbitale — v1
+# Protocole Télécommande Orbitale — v2
 
 Ce document fait foi pour l'appli PC (`desktop/`) et l'app mobile (`mobile/`).
 Les exemples de référence sont dans `protocol/fixtures/` et sont vérifiés par
 les deux suites de tests.
+
+**Versions.** Le téléphone envoie `proto` 2 depuis la 2.0. Le PC accepte 1 et
+2 : un téléphone resté en 1.x continue de fonctionner, sans les messages
+marqués « v2 ». Toute autre valeur est refusée (`proto_mismatch`). L'URI du
+QR code garde sa propre version, `v=1`, car son format n'a pas changé.
 
 ## 1. Transport
 
@@ -23,7 +28,7 @@ orbitale://pair?v=1&h=192.168.1.20,10.0.0.5&p=47800&t=<jeton>&f=<empreinte>&n=<n
 
 | Paramètre | Obligatoire | Règle |
 |---|---|---|
-| `v` | oui | Version du protocole, `1` |
+| `v` | oui | Version du format de l'URI, `1` |
 | `h` | oui | Une ou plusieurs IPv4 **privées** séparées par des virgules, la préférée d'abord |
 | `p` | oui | Port, 1 à 65535 |
 | `t` | oui | Jeton d'appairage : 16 octets aléatoires en base64url sans padding (22 caractères) |
@@ -61,14 +66,32 @@ limites rend le message invalide.
 
 | `t` | Champs | Rôle |
 |---|---|---|
-| `pair` | `token` (string), `device` `{id, name}`, `proto` (1) | Premier appairage |
-| `hello` | `deviceId`, `deviceKey`, `proto` (1) | Reconnexion d'un appareil connu |
+| `pair` | `token` (string), `device` `{id, name}`, `proto` (1 ou 2) | Premier appairage |
+| `hello` | `deviceId`, `deviceKey`, `proto` (1 ou 2) | Reconnexion d'un appareil connu |
 | `m` | `dx`, `dy` (nombres, finis, \|v\| ≤ 1000) | Déplacement relatif du pointeur, en pixels |
 | `b` | `btn` (`left` `right` `middle`), `a` (`click` `down` `up`) | Bouton de souris |
 | `s` | `dx`, `dy` (mêmes limites que `m`) | Défilement (crans ; `dy` > 0 = vers le bas) |
 | `txt` | `v` (string, 1 à 1024 caractères) | Texte Unicode à taper |
 | `k` | `key`, `mods` (liste, optionnelle), `a` (`press` `down` `up`) | Touche |
+| `theme` | `id` (1 à 32 lettres minuscules), `accent` (optionnel, `#rrggbb`) | v2. Thème choisi sur le téléphone ; la fenêtre du PC le reprend. Envoyé après `paired`/`welcome` puis à chaque changement |
+| `pad` | `b`, `lx`, `ly`, `rx`, `ry`, `lt`, `rt` | v2. État complet de la manette, à chaque changement, au plus 60 fois par seconde. La première trame branche une manette Xbox 360 virtuelle |
+| `padEnd` | — | v2. Le téléphone quitte l'écran manette ; le PC la débranche |
 | `ping` / `pong` | — | Maintien de la connexion |
+
+Identifiants de thème connus : `orbit`, `night`, `light`, `nebula`, `aurora`,
+`solar`. Le PC affiche `orbit` pour un identifiant qu'il ne connaît pas. Sans
+`accent`, c'est la couleur du thème ; sinon c'est la couleur déjà ajustée par
+le téléphone pour rester lisible sur le fond du thème.
+
+Manette (`pad`) :
+- `b` : boutons enfoncés, bits XInput — haut `0x0001`, bas `0x0002`,
+  gauche `0x0004`, droite `0x0008`, Start `0x0010`, Back `0x0020`, clic
+  stick gauche `0x0040`, clic stick droit `0x0080`, LB `0x0100`, RB
+  `0x0200`, Guide `0x0400`, A `0x1000`, B `0x2000`, X `0x4000`, Y `0x8000`.
+  Le bit `0x0800` est refusé.
+- `lx`, `ly`, `rx`, `ry` : sticks, de -1 à 1 ; droite et **haut** positifs.
+- `lt`, `rt` : gâchettes, de 0 à 1.
+- La manette est aussi débranchée à la fin de la session.
 
 ### PC → Téléphone
 
@@ -77,6 +100,7 @@ limites rend le message invalide.
 | `paired` | `deviceKey` (43 caractères base64url), `pc` `{id, name}` | Appairage réussi |
 | `welcome` | — | Reconnexion acceptée |
 | `error` | `code` | Refus (voir §6), suivi de la fermeture |
+| `padStatus` | `state` : `no_driver` (pilote ViGEmBus absent) ou `failed` | v2. La manette n'a pas pu être branchée. Envoyé une fois ; le PC ne réessaie qu'après un `padEnd` |
 | `ping` / `pong` | — | Maintien de la connexion |
 
 ## 5. Touches
@@ -85,6 +109,10 @@ limites rend le message invalide.
 
 Noms : `escape`, `tab`, `enter`, `backspace`, `delete`, `up`, `down`, `left`,
 `right`, `space`.
+
+Ajoutés en v2 (un PC en 1.x les refuse comme message invalide) : `volumeUp`,
+`volumeDown`, `volumeMute`, `playPause`, `nextTrack`, `prevTrack`,
+`printScreen`, `home`, `end`, `pageUp`, `pageDown`.
 
 Modificateurs (`mods`) : `ctrl`, `alt`, `shift`, `meta` (touche Windows).
 

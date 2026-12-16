@@ -2,8 +2,11 @@
 library;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart' show Locale;
+import 'package:material_ui/material_ui.dart' show Color, Locale;
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../shortcuts/shortcuts.dart';
+import '../theme.dart';
 
 class Settings {
   const Settings({
@@ -11,6 +14,11 @@ class Settings {
     this.naturalScroll = false,
     this.haptics = true,
     this.locale,
+    this.themeId = ThemeId.orbit,
+    this.accent,
+    this.oneHand = false,
+    this.leftHanded = false,
+    this.shortcuts = defaultShortcuts,
   });
 
   static const minSensitivity = 0.5;
@@ -23,17 +31,42 @@ class Settings {
   /// Langue choisie ; null = langue du téléphone.
   final Locale? locale;
 
+  final ThemeId themeId;
+
+  /// Couleur d'accent choisie ; null = celle du thème.
+  final Color? accent;
+
+  /// Barre de clics et raccourcis sous le pouce.
+  final bool oneHand;
+
+  /// Barre en miroir, pour le pouce gauche.
+  final bool leftHanded;
+
+  /// Raccourcis affichés en mode une main, dans l'ordre.
+  final List<ShortcutId> shortcuts;
+
   Settings copyWith({
     double? sensitivity,
     bool? naturalScroll,
     bool? haptics,
     Locale? locale,
     bool clearLocale = false,
+    ThemeId? themeId,
+    Color? accent,
+    bool clearAccent = false,
+    bool? oneHand,
+    bool? leftHanded,
+    List<ShortcutId>? shortcuts,
   }) => Settings(
     sensitivity: sensitivity ?? this.sensitivity,
     naturalScroll: naturalScroll ?? this.naturalScroll,
     haptics: haptics ?? this.haptics,
     locale: clearLocale ? null : locale ?? this.locale,
+    themeId: themeId ?? this.themeId,
+    accent: clearAccent ? null : accent ?? this.accent,
+    oneHand: oneHand ?? this.oneHand,
+    leftHanded: leftHanded ?? this.leftHanded,
+    shortcuts: shortcuts ?? this.shortcuts,
   );
 }
 
@@ -41,6 +74,11 @@ const _kSensitivity = 'settings.sensitivity';
 const _kNaturalScroll = 'settings.naturalScroll';
 const _kHaptics = 'settings.haptics';
 const _kLocale = 'settings.locale';
+const _kTheme = 'settings.theme';
+const _kAccent = 'settings.accent';
+const _kOneHand = 'settings.oneHand';
+const _kLeftHanded = 'settings.leftHanded';
+const _kShortcuts = 'settings.shortcuts';
 
 final settingsProvider = AsyncNotifierProvider<SettingsNotifier, Settings>(
   SettingsNotifier.new,
@@ -51,6 +89,7 @@ class SettingsNotifier extends AsyncNotifier<Settings> {
   Future<Settings> build() async {
     final prefs = await SharedPreferences.getInstance();
     final code = prefs.getString(_kLocale);
+    final accent = prefs.getInt(_kAccent);
     return Settings(
       sensitivity: (prefs.getDouble(_kSensitivity) ?? 1.0).clamp(
         Settings.minSensitivity,
@@ -59,6 +98,11 @@ class SettingsNotifier extends AsyncNotifier<Settings> {
       naturalScroll: prefs.getBool(_kNaturalScroll) ?? false,
       haptics: prefs.getBool(_kHaptics) ?? true,
       locale: code == null ? null : Locale(code),
+      themeId: themeIdFrom(prefs.getString(_kTheme)),
+      accent: accent == null ? null : Color(accent),
+      oneHand: prefs.getBool(_kOneHand) ?? false,
+      leftHanded: prefs.getBool(_kLeftHanded) ?? false,
+      shortcuts: shortcutsFrom(prefs.getStringList(_kShortcuts)),
     );
   }
 
@@ -76,5 +120,17 @@ class SettingsNotifier extends AsyncNotifier<Settings> {
     } else {
       await prefs.setString(_kLocale, locale.languageCode);
     }
+    await prefs.setString(_kTheme, next.themeId.name);
+    final accent = next.accent;
+    if (accent == null) {
+      await prefs.remove(_kAccent);
+    } else {
+      await prefs.setInt(_kAccent, accent.toARGB32());
+    }
+    await prefs.setBool(_kOneHand, next.oneHand);
+    await prefs.setBool(_kLeftHanded, next.leftHanded);
+    await prefs.setStringList(_kShortcuts, [
+      for (final id in next.shortcuts) id.name,
+    ]);
   }
 }
