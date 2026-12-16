@@ -1,10 +1,14 @@
 //! Injection de la souris et du clavier.
 
 pub mod dispatcher;
+pub mod enigo_backend;
 pub mod mock;
+pub mod worker;
 
 pub use dispatcher::Dispatcher;
+pub use enigo_backend::EnigoBackend;
 pub use mock::{Call, MockBackend};
+pub use worker::spawn_input_worker;
 
 use crate::protocol::{KeyName, Modifier, MouseBtn};
 

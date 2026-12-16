@@ -4,11 +4,12 @@
 mod commands;
 mod state;
 
+use orbitale_core::input::{spawn_input_worker, EnigoBackend};
 use orbitale_core::server::ServerEvent;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
-use crate::state::{AppState, ServerChannels};
+use crate::state::AppState;
 
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -22,9 +23,11 @@ fn main() {
     tauri::Builder::default()
         .setup(|app| {
             let data_dir = app.path().app_data_dir()?;
-            let (state, channels) = tauri::async_runtime::block_on(AppState::start(&data_dir))?;
+            let input = spawn_input_worker(EnigoBackend::new);
+            let (state, events) =
+                tauri::async_runtime::block_on(AppState::start(&data_dir, input))?;
             app.manage(state);
-            relay(app.handle().clone(), channels);
+            relay(app.handle().clone(), events);
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -36,13 +39,7 @@ fn main() {
 }
 
 /// Relaie les événements du serveur vers la fenêtre.
-fn relay(app: AppHandle, channels: ServerChannels) {
-    let ServerChannels {
-        mut input,
-        mut events,
-    } = channels;
-    // L'injection arrive avec feature/input-injection : d'ici là, on vide le canal.
-    tauri::async_runtime::spawn(async move { while input.recv().await.is_some() {} });
+fn relay(app: AppHandle, mut events: tokio::sync::mpsc::Receiver<ServerEvent>) {
     tauri::async_runtime::spawn(async move {
         while let Some(event) = events.recv().await {
             let name = |id: &str| app.state::<AppState>().device_name(id);

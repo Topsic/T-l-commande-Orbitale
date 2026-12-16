@@ -68,7 +68,12 @@ pub fn pairing_view(
 
 fn view_from_state(state: &AppState, refresh: bool) -> Result<PairingView, String> {
     let mut pairing = state.pairing.lock().map_err(|e| e.to_string())?;
-    pairing_view(&mut pairing, &state.context(), now_secs(), refresh).map_err(|e| e.to_string())
+    let view = pairing_view(&mut pairing, &state.context(), now_secs(), refresh)
+        .map_err(|e| e.to_string())?;
+    // En développement, l'URI est affichée pour l'exemple `fake_phone`.
+    #[cfg(debug_assertions)]
+    eprintln!("URI d'appairage : {}", view.uri);
+    Ok(view)
 }
 
 #[tauri::command]

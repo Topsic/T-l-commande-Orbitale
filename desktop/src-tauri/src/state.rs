@@ -20,15 +20,13 @@ pub struct AppState {
     pub pc_name: String,
 }
 
-/// Canaux du serveur, consommés par l'appli.
-pub struct ServerChannels {
-    pub input: mpsc::Receiver<InputCommand>,
-    pub events: mpsc::Receiver<ServerEvent>,
-}
-
 impl AppState {
     /// Charge l'identité et les appareils depuis `data_dir`, puis démarre le serveur.
-    pub async fn start(data_dir: &Path) -> anyhow::Result<(Self, ServerChannels)> {
+    /// Les commandes reçues partent vers `input` ; les événements sont rendus.
+    pub async fn start(
+        data_dir: &Path,
+        input: mpsc::Sender<InputCommand>,
+    ) -> anyhow::Result<(Self, mpsc::Receiver<ServerEvent>)> {
         let identity = load_or_create_identity(data_dir)?;
         let identity_fp = fingerprint(&identity.cert_der);
         let store = DeviceStore::open(data_dir.join("appareils.json"));
@@ -41,13 +39,12 @@ impl AppState {
             id: identity_fp[..16].to_owned(),
             name: pc_name.clone(),
         };
-        let (input_tx, input) = mpsc::channel(256);
         let (events_tx, events) = mpsc::channel(64);
         let server = start(
             ServerConfig::lan(pc),
             server_config(&identity)?,
             pairing.clone(),
-            input_tx,
+            input,
             events_tx,
         )
         .await?;
@@ -57,7 +54,7 @@ impl AppState {
             identity_fp,
             pc_name,
         };
-        Ok((state, ServerChannels { input, events }))
+        Ok((state, events))
     }
 
     /// Les adresses sont relues à chaque fois : le Wi-Fi peut changer.

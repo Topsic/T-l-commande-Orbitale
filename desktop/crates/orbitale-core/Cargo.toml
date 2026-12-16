@@ -26,6 +26,7 @@ tokio-rustls = { version = "0.26", default-features = false, features = ["ring",
 tokio-tungstenite = "0.27"
 tokio-util = "0.7"
 futures-util = { version = "0.3", default-features = false, features = ["sink", "std"] }
+enigo = "0.5"
 
 [dev-dependencies]
 tempfile = "3"
