@@ -1,0 +1,113 @@
+# Protocole Télécommande Orbitale — v1
+
+Ce document fait foi pour l'appli PC (`desktop/`) et l'app mobile (`mobile/`).
+Les exemples de référence sont dans `protocol/fixtures/` et sont vérifiés par
+les deux suites de tests.
+
+## 1. Transport
+
+- WebSocket sécurisé (`wss://<ip>:<port>/`), TLS 1.3 uniquement.
+- Le PC présente un certificat auto-signé. Le téléphone **n'accepte que** le
+  certificat dont l'empreinte SHA-256 (sur le DER, en hex minuscule, 64
+  caractères) figure dans le QR code.
+- Une trame texte = un message JSON. Taille maximale d'une trame : 16 Kio.
+- Port par défaut 47800 ; si occupé, le PC essaie 47801 à 47810.
+- Le PC refuse les connexions dont l'adresse source n'est pas dans
+  10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16 ou 127.0.0.0/8.
+
+## 2. URI d'appairage (contenu du QR code)
+
+```
+orbitale://pair?v=1&h=192.168.1.20,10.0.0.5&p=47800&t=<jeton>&f=<empreinte>&n=<nom>
+```
+
+| Paramètre | Obligatoire | Règle |
+|---|---|---|
+| `v` | oui | Version du protocole, `1` |
+| `h` | oui | Une ou plusieurs IPv4 **privées** séparées par des virgules, la préférée d'abord |
+| `p` | oui | Port, 1 à 65535 |
+| `t` | oui | Jeton d'appairage : 16 octets aléatoires en base64url sans padding (22 caractères) |
+| `f` | oui | Empreinte SHA-256 du certificat, 64 caractères hex minuscules |
+| `n` | oui | Nom du PC, encodé URL (UTF-8) |
+
+Le jeton est à usage unique et expire 300 secondes après sa création.
+
+## 3. Déroulement
+
+```
+Téléphone                                  PC
+   │──── TLS (empreinte vérifiée) ──────────►│
+   │──── pair  {token, device} ─────────────►│  (ou hello {deviceId, deviceKey})
+   │◄─── paired {deviceKey, pc} ─────────────│  (ou welcome / error)
+   │──── m / b / s / txt / k ...  ──────────►│
+   │◄──► ping / pong (toutes les 5 s) ──────►│
+```
+
+- Le premier message doit arriver dans les **5 s**, sinon le PC ferme.
+- Sans trafic pendant **15 s**, chaque côté considère la connexion perdue.
+- Un seul téléphone contrôle le PC : un nouvel appareil authentifié remplace
+  l'ancien, dont la connexion est fermée.
+- En cas d'`error`, le PC ferme la connexion juste après l'avoir envoyée.
+- À la fin d'une session, le PC relâche tous les boutons et touches encore
+  enfoncés.
+
+## 4. Messages
+
+Chaque message est un objet JSON avec un champ `t` (type). Les champs
+inconnus sont ignorés ; un champ obligatoire manquant ou une valeur hors
+limites rend le message invalide.
+
+### Téléphone → PC
+
+| `t` | Champs | Rôle |
+|---|---|---|
+| `pair` | `token` (string), `device` `{id, name}`, `proto` (1) | Premier appairage |
+| `hello` | `deviceId`, `deviceKey`, `proto` (1) | Reconnexion d'un appareil connu |
+| `m` | `dx`, `dy` (nombres, finis, \|v\| ≤ 1000) | Déplacement relatif du pointeur, en pixels |
+| `b` | `btn` (`left` `right` `middle`), `a` (`click` `down` `up`) | Bouton de souris |
+| `s` | `dx`, `dy` (mêmes limites que `m`) | Défilement (crans ; `dy` > 0 = vers le bas) |
+| `txt` | `v` (string, 1 à 1024 caractères) | Texte Unicode à taper |
+| `k` | `key`, `mods` (liste, optionnelle), `a` (`press` `down` `up`) | Touche |
+| `ping` / `pong` | — | Maintien de la connexion |
+
+### PC → Téléphone
+
+| `t` | Champs | Rôle |
+|---|---|---|
+| `paired` | `deviceKey` (43 caractères base64url), `pc` `{id, name}` | Appairage réussi |
+| `welcome` | — | Reconnexion acceptée |
+| `error` | `code` | Refus (voir §6), suivi de la fermeture |
+| `ping` / `pong` | — | Maintien de la connexion |
+
+## 5. Touches
+
+`key` vaut soit un nom, soit **un seul caractère** (par exemple `"c"` ou `"é"`).
+
+Noms : `escape`, `tab`, `enter`, `backspace`, `delete`, `up`, `down`, `left`,
+`right`, `space`.
+
+Modificateurs (`mods`) : `ctrl`, `alt`, `shift`, `meta` (touche Windows).
+
+`a: "press"` avec des modificateurs : le PC enfonce les modificateurs dans
+l'ordre, appuie et relâche la touche, puis relâche les modificateurs dans
+l'ordre inverse.
+
+## 6. Codes d'erreur
+
+| Code | Signification |
+|---|---|
+| `bad_token` | Jeton ou clé d'appareil inconnus ou déjà utilisés |
+| `expired` | Jeton d'appairage expiré |
+| `revoked` | Appareil révoqué sur le PC |
+| `proto_mismatch` | Version du protocole non prise en charge |
+| `busy` | Le PC ne peut pas accepter de session pour le moment |
+| `rate_limited` | Plus de 5 échecs d'authentification en 60 s depuis cette IP |
+| `invalid_message` | Premier message invalide ou inattendu |
+
+## 7. Sécurité
+
+- La clé d'appareil (32 octets aléatoires, base64url) n'est stockée côté PC que
+  sous forme de hachage SHA-256.
+- Le téléphone garde la clé et l'empreinte du PC dans le stockage sécurisé du
+  système (Keystore Android / Keychain iOS).
+- Aucune donnée ne quitte le réseau local.

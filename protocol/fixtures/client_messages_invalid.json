@@ -1,0 +1,97 @@
+[
+  {
+    "name": "move_out_of_range",
+    "json": {
+      "t": "m",
+      "dx": 1001,
+      "dy": 0
+    }
+  },
+  {
+    "name": "scroll_out_of_range",
+    "json": {
+      "t": "s",
+      "dx": 0,
+      "dy": -5000
+    }
+  },
+  {
+    "name": "text_too_long",
+    "json": {
+      "t": "txt",
+      "v": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+  },
+  {
+    "name": "text_empty",
+    "json": {
+      "t": "txt",
+      "v": ""
+    }
+  },
+  {
+    "name": "key_unknown_name",
+    "json": {
+      "t": "k",
+      "key": "enterr",
+      "mods": [],
+      "a": "press"
+    }
+  },
+  {
+    "name": "key_empty",
+    "json": {
+      "t": "k",
+      "key": "",
+      "a": "press"
+    }
+  },
+  {
+    "name": "modifier_unknown",
+    "json": {
+      "t": "k",
+      "key": "a",
+      "mods": [
+        "hyper"
+      ],
+      "a": "press"
+    }
+  },
+  {
+    "name": "button_unknown",
+    "json": {
+      "t": "b",
+      "btn": "side",
+      "a": "click"
+    }
+  },
+  {
+    "name": "unknown_type",
+    "json": {
+      "t": "teleport",
+      "x": 1
+    }
+  },
+  {
+    "name": "missing_field",
+    "json": {
+      "t": "m",
+      "dx": 1
+    }
+  },
+  {
+    "name": "missing_type",
+    "json": {
+      "dx": 1,
+      "dy": 1
+    }
+  },
+  {
+    "name": "pair_missing_device",
+    "json": {
+      "t": "pair",
+      "token": "q3Z8xK2mN5pR7tV9wY1aBc",
+      "proto": 1
+    }
+  }
+]

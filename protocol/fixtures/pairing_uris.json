@@ -1,0 +1,59 @@
+{
+  "valid": [
+    {
+      "uri": "orbitale://pair?v=1&h=192.168.1.20,10.0.0.5&p=47800&t=q3Z8xK2mN5pR7tV9wY1aBc&f=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&n=Bureau-Topsic",
+      "expected": {
+        "hosts": [
+          "192.168.1.20",
+          "10.0.0.5"
+        ],
+        "port": 47800,
+        "token": "q3Z8xK2mN5pR7tV9wY1aBc",
+        "fingerprint": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "pcName": "Bureau-Topsic"
+      }
+    },
+    {
+      "uri": "orbitale://pair?v=1&h=172.20.1.1&p=47803&t=q3Z8xK2mN5pR7tV9wY1aBc&f=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&n=PC%20de%20J%C3%A9r%C3%B4me",
+      "expected": {
+        "hosts": [
+          "172.20.1.1"
+        ],
+        "port": 47803,
+        "token": "q3Z8xK2mN5pR7tV9wY1aBc",
+        "fingerprint": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "pcName": "PC de Jérôme"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "uri": "orbitale://pair?v=1&h=192.168.1.20&p=47800&f=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&n=PC",
+      "reason": "missing token"
+    },
+    {
+      "uri": "orbitale://pair?v=1&h=192.168.1.20&p=70000&t=q3Z8xK2mN5pR7tV9wY1aBc&f=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&n=PC",
+      "reason": "port out of range"
+    },
+    {
+      "uri": "orbitale://pair?v=1&h=192.168.1.20&p=47800&t=q3Z8xK2mN5pR7tV9wY1aBc&f=123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&n=PC",
+      "reason": "fingerprint not 64 hex chars"
+    },
+    {
+      "uri": "orbitale://pair?v=1&h=8.8.8.8&p=47800&t=q3Z8xK2mN5pR7tV9wY1aBc&f=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&n=PC",
+      "reason": "public host"
+    },
+    {
+      "uri": "http://pair?v=1&h=192.168.1.20&p=47800&t=q3Z8xK2mN5pR7tV9wY1aBc&f=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&n=PC",
+      "reason": "wrong scheme"
+    },
+    {
+      "uri": "orbitale://pair?v=2&h=192.168.1.20&p=47800&t=q3Z8xK2mN5pR7tV9wY1aBc&f=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&n=PC",
+      "reason": "unsupported version"
+    },
+    {
+      "uri": "orbitale://pair?v=1&h=192.168.1.20&p=47800&t=short&f=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&n=PC",
+      "reason": "token not 22 chars"
+    }
+  ]
+}
