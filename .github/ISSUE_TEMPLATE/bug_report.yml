@@ -1,0 +1,25 @@
+name: Signaler un bug
+description: Quelque chose ne fonctionne pas comme prévu
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: Que s'est-il passé ?
+      description: Ce que vous avez fait, ce que vous attendiez, ce qui s'est passé.
+    validations:
+      required: true
+  - type: input
+    id: pc
+    attributes:
+      label: Version de Windows et de l'appli PC
+      placeholder: Windows 11 24H2, Télécommande Orbitale 1.0.0
+  - type: input
+    id: phone
+    attributes:
+      label: Téléphone et version de l'app
+      placeholder: Pixel 9, Android 16, app 1.0.0
+  - type: textarea
+    id: logs
+    attributes:
+      label: Journaux ou captures
