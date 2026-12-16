@@ -30,6 +30,8 @@ pub enum KeyName {
     End,
     PageUp,
     PageDown,
+    /// Touche de fonction F1 à F12 (protocole v3).
+    F(u8),
     Char(char),
 }
 
@@ -70,6 +72,14 @@ impl FromStr for KeyName {
         if let (Some(c), None) = (chars.next(), chars.next()) {
             return Ok(KeyName::Char(c));
         }
+        if let Some(n) = s.strip_prefix('f') {
+            // « f1 » à « f12 », sans zéro devant.
+            if !n.starts_with('0') {
+                if let Ok(n @ 1..=12) = n.parse::<u8>() {
+                    return Ok(KeyName::F(n));
+                }
+            }
+        }
         NAMED
             .iter()
             .find(|(name, _)| *name == s)
@@ -82,6 +92,7 @@ impl fmt::Display for KeyName {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             KeyName::Char(c) => write!(f, "{c}"),
+            KeyName::F(n) => write!(f, "f{n}"),
             named => {
                 let name = NAMED
                     .iter()
@@ -181,12 +192,19 @@ mod tests {
     #[test]
     fn single_char_parses_as_char() {
         assert_eq!("c".parse::<KeyName>(), Ok(KeyName::Char('c')));
+        assert_eq!("f".parse::<KeyName>(), Ok(KeyName::Char('f')));
+        assert_eq!("f1".parse::<KeyName>(), Ok(KeyName::F(1)));
+        assert_eq!("f12".parse::<KeyName>(), Ok(KeyName::F(12)));
+        assert_eq!(KeyName::F(7).to_string(), "f7");
         assert_eq!("é".parse::<KeyName>(), Ok(KeyName::Char('é')));
     }
 
     #[test]
     fn unknown_or_empty_key_is_rejected() {
         assert!("enterr".parse::<KeyName>().is_err());
+        assert!("f0".parse::<KeyName>().is_err());
+        assert!("f13".parse::<KeyName>().is_err());
+        assert!("f01".parse::<KeyName>().is_err());
         assert!("".parse::<KeyName>().is_err());
         assert!("ab".parse::<KeyName>().is_err());
     }

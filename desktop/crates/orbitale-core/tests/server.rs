@@ -82,13 +82,17 @@ impl Harness {
         panic!("manette : {:?}, {n} appels attendus", self.pads.log());
     }
 
-    /// Téléphone connecté et authentifié, événement `Connected` consommé.
+    /// Téléphone v2 connecté et authentifié, événement `Connected` consommé.
     async fn connected(&mut self) -> PhoneSocket {
+        self.connected_with_proto(2).await
+    }
+
+    async fn connected_with_proto(&mut self, proto: u32) -> PhoneSocket {
         let key = self.pre_paired_key("a");
         let mut ws = self.connect().await;
         send(
             &mut ws,
-            json!({"t": "hello", "deviceId": "a", "deviceKey": key, "proto": 2}),
+            json!({"t": "hello", "deviceId": "a", "deviceKey": key, "proto": proto}),
         )
         .await;
         recv(&mut ws).await.unwrap();
@@ -375,7 +379,7 @@ async fn proto_mismatch_rejected() {
     let h = Harness::new().await;
     let mut ws = h.connect().await;
     let mut msg = pair_msg(&h.token(), "a");
-    msg["proto"] = json!(3);
+    msg["proto"] = json!(4);
     send(&mut ws, msg).await;
     assert_eq!(
         recv(&mut ws).await.unwrap(),
@@ -526,4 +530,60 @@ async fn missing_driver_is_reported_once() {
         }
     );
     assert_eq!(h.pads.log(), vec![PadCall::PlugFailed]);
+}
+
+/// Envoie un ping et renvoie tout ce qui arrive avant le pong.
+async fn until_pong(ws: &mut PhoneSocket) -> Vec<Value> {
+    send(ws, json!({"t": "ping"})).await;
+    let mut seen = Vec::new();
+    loop {
+        let v = recv(ws).await.expect("pong attendu");
+        if v["t"] == "pong" {
+            return seen;
+        }
+        seen.push(v);
+    }
+}
+
+#[tokio::test]
+async fn rumble_reaches_a_v3_phone() {
+    let mut h = Harness::new().await;
+    let mut ws = h.connected_with_proto(3).await;
+    send(&mut ws, pad_msg(0, 0.0)).await;
+    h.pad_calls(2).await;
+    h.pads.rumble(255, 0);
+    assert_eq!(
+        recv(&mut ws).await.unwrap(),
+        json!({"t": "rumble", "l": 1.0, "r": 0.0})
+    );
+}
+
+#[tokio::test]
+async fn rumble_is_not_sent_to_a_v2_phone() {
+    let mut h = Harness::new().await;
+    let mut ws = h.connected().await;
+    send(&mut ws, pad_msg(0, 0.0)).await;
+    h.pad_calls(2).await;
+    h.pads.rumble(255, 255);
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    assert_eq!(until_pong(&mut ws).await, Vec::<Value>::new());
+}
+
+#[tokio::test]
+async fn unplug_sends_zero_once_and_nothing_after() {
+    let mut h = Harness::new().await;
+    let mut ws = h.connected_with_proto(3).await;
+    send(&mut ws, pad_msg(0, 0.0)).await;
+    h.pad_calls(2).await;
+    h.pads.rumble(0, 128);
+    recv(&mut ws).await.unwrap();
+    send(&mut ws, json!({"t": "padEnd"})).await;
+    h.pad_calls(3).await;
+    // Une notification tardive du pilote ne doit plus rien envoyer.
+    h.pads.rumble(255, 255);
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    assert_eq!(
+        until_pong(&mut ws).await,
+        vec![json!({"t": "rumble", "l": 0.0, "r": 0.0})]
+    );
 }

@@ -40,7 +40,7 @@ jobs:
         run: |
           aapt2="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/aapt2"
           "$aapt2" dump permissions build/app/outputs/flutter-apk/app-release.apk | tee perms.txt
-          allowed='android.permission.CAMERA|android.permission.INTERNET|android.permission.WAKE_LOCK|android.permission.ACCESS_NETWORK_STATE|com.topsic.orbitale.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
+          allowed='android.permission.CAMERA|android.permission.INTERNET|android.permission.WAKE_LOCK|android.permission.ACCESS_NETWORK_STATE|android.permission.VIBRATE|com.topsic.orbitale.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION'
           extra=$(sed -n "s/^uses-permission: name='\([^']*\)'.*/\1/p" perms.txt | grep -vxE "$allowed" || true)
           if [ -n "$extra" ]; then echo "::error::Unjustified permissions: $extra"; exit 1; fi
 

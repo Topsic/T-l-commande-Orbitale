@@ -1,8 +1,8 @@
-/// Messages du protocole v1 (`docs/protocol.md`).
+/// Messages du protocole v3 (`docs/protocol.md`).
 library;
 
 /// Version du protocole envoyée dans `pair` et `hello`.
-const protoVersion = 2;
+const protoVersion = 3;
 
 enum MouseBtn { left, right, middle }
 
@@ -198,11 +198,31 @@ sealed class ServerMessage {
       'welcome' => const WelcomeMsg(),
       'error' => ErrorMsg(field<String>(json, 'code')),
       'padStatus' => PadStatusMsg(field<String>(json, 'state')),
+      'rumble' => () {
+        double motor(String key) {
+          final v = field<num>(json, key).toDouble();
+          if (v < 0 || v > 1) {
+            throw FormatException('champ « $key » hors de 0..1', json);
+          }
+          return v;
+        }
+
+        return RumbleMsg(motor('l'), motor('r'));
+      }(),
       'ping' => const ServerPing(),
       'pong' => const ServerPong(),
       _ => throw FormatException('message inconnu', json),
     };
   }
+}
+
+/// Vibration demandée par un jeu (v3) : gros moteur [l], petit moteur [r],
+/// de 0 à 1.
+final class RumbleMsg extends ServerMessage {
+  const RumbleMsg(this.l, this.r);
+
+  final double l;
+  final double r;
 }
 
 final class PairedMsg extends ServerMessage {

@@ -8,11 +8,20 @@
         "id": "4f1c2b7e-9a3d-4e5f-8b6a-1c2d3e4f5a6b",
         "name": "Pixel 9"
       },
-      "proto": 2
+      "proto": 3
     }
   },
   {
     "name": "hello",
+    "json": {
+      "t": "hello",
+      "deviceId": "4f1c2b7e-9a3d-4e5f-8b6a-1c2d3e4f5a6b",
+      "deviceKey": "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789-_AbCde",
+      "proto": 3
+    }
+  },
+  {
+    "name": "hello_proto2",
     "json": {
       "t": "hello",
       "deviceId": "4f1c2b7e-9a3d-4e5f-8b6a-1c2d3e4f5a6b",
@@ -200,6 +209,17 @@
     "name": "pad_end",
     "json": {
       "t": "padEnd"
+    }
+  },
+  {
+    "name": "key_f5",
+    "json": {
+      "t": "k",
+      "key": "f5",
+      "mods": [
+        "alt"
+      ],
+      "a": "press"
     }
   }
 ]

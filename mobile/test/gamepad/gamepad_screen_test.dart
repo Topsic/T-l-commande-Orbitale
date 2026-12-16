@@ -5,6 +5,7 @@ import 'package:orbitale/connection/connection_controller.dart';
 import 'package:orbitale/gamepad/gamepad_screen.dart';
 import 'package:orbitale/gamepad/pad_state.dart';
 import 'package:orbitale/gamepad/pad_status.dart';
+import 'package:orbitale/gamepad/rumble.dart';
 import 'package:orbitale/l10n/gen/app_localizations.dart';
 import 'package:orbitale/protocol/messages.dart';
 import 'package:orbitale/theme.dart';
@@ -18,19 +19,38 @@ class _Recorder extends ConnectionController {
 
   @override
   void send(ClientMessage m) => sent.add(m.toJson());
+
+  void set(ConnState s) => state = s;
 }
+
+class _FakeRumbler implements Rumbler {
+  final List<String> calls = [];
+
+  @override
+  void start(double intensity) => calls.add('start $intensity');
+
+  @override
+  void stop() => calls.add('stop');
+}
+
+late _FakeRumbler _rumbler;
 
 Future<(_Recorder, ProviderContainer)> _pump(
   WidgetTester tester, {
   Size size = const Size(2400, 1080),
+  Map<String, Object> prefs = const {},
 }) async {
-  SharedPreferences.setMockInitialValues({'settings.haptics': false});
+  SharedPreferences.setMockInitialValues({'settings.haptics': false, ...prefs});
+  _rumbler = _FakeRumbler();
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   final recorder = _Recorder();
   final container = ProviderContainer(
-    overrides: [connectionProvider.overrideWith(() => recorder)],
+    overrides: [
+      connectionProvider.overrideWith(() => recorder),
+      rumblerProvider.overrideWithValue(_rumbler),
+    ],
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(
@@ -169,5 +189,63 @@ void main() {
     c.read(padStatusProvider.notifier).report('no_driver');
     await tester.pump();
     expect(tester.takeException(), isNull);
+  });
+
+  group('rumble', () {
+    testWidgets('a game rumble vibrates the phone at its strength', (
+      tester,
+    ) async {
+      final (_, c) = await _pump(tester);
+      c.read(rumbleProvider.notifier).report(0.5);
+      await tester.pump();
+      expect(_rumbler.calls.last, 'start 0.5');
+    });
+
+    testWidgets('a zero rumble stops the vibration', (tester) async {
+      final (_, c) = await _pump(tester);
+      c.read(rumbleProvider.notifier).report(0.5);
+      await tester.pump();
+      c.read(rumbleProvider.notifier).report(0);
+      await tester.pump();
+      expect(_rumbler.calls.last, 'stop');
+    });
+
+    testWidgets('with rumble turned off nothing vibrates', (tester) async {
+      final (_, c) = await _pump(tester, prefs: {'settings.padRumble': false});
+      c.read(rumbleProvider.notifier).report(0.8);
+      await tester.pump();
+      expect(_rumbler.calls.where((e) => e.startsWith('start')), isEmpty);
+    });
+
+    testWidgets('leaving the screen stops the vibration', (tester) async {
+      final (_, c) = await _pump(tester);
+      c.read(rumbleProvider.notifier).report(0.5);
+      await tester.pump();
+      await tester.tap(find.byTooltip('Retour'));
+      await tester.pumpAndSettle();
+      expect(_rumbler.calls.last, 'stop');
+      expect(c.read(rumbleProvider), 0);
+    });
+
+    testWidgets('losing the connection stops the vibration', (tester) async {
+      final (r, c) = await _pump(tester);
+      c.read(rumbleProvider.notifier).report(0.5);
+      await tester.pump();
+      r.set(const Failed('unreachable'));
+      await tester.pump();
+      expect(_rumbler.calls.last, 'stop');
+    });
+  });
+
+  testWidgets('the dead zone setting centres a small stick push', (
+    tester,
+  ) async {
+    final (r, _) = await _pump(tester, prefs: {'settings.padDeadzone': 0.3});
+    final stick = find.bySemanticsLabel('Stick gauche');
+    final g = await tester.startGesture(tester.getCenter(stick));
+    await g.moveBy(Offset(tester.getSize(stick).width / 2 * 0.2, 0));
+    await _frame(tester);
+    expect(_pads(r).where((m) => m['lx'] != 0.0), isEmpty);
+    await g.up();
   });
 }
