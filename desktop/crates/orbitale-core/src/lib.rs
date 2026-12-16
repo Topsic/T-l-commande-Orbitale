@@ -1,6 +1,7 @@
 //! Logique de l'appli PC Télécommande Orbitale, indépendante de Tauri.
 
 pub mod client;
+pub mod input;
 pub mod net;
 pub mod pairing;
 pub mod protocol;
