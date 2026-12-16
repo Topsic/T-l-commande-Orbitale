@@ -6,6 +6,7 @@ import '../connection/connection_controller.dart';
 import '../keyboard/keyboard_panel.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../settings/settings.dart';
+import '../touchpad/one_hand_bar.dart';
 import '../touchpad/touchpad_view.dart';
 
 /// Garde l'écran allumé (true) ou rend la main au système (false).
@@ -103,7 +104,12 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
           children: [
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  4,
+                  16,
+                  settings.oneHand ? 0 : 16,
+                ),
                 child: TouchpadView(
                   send: ref.read(connectionProvider.notifier).send,
                   sensitivity: settings.sensitivity,
@@ -113,6 +119,14 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
                 ),
               ),
             ),
+            if (settings.oneHand && !_keyboardOpen)
+              OneHandBar(
+                send: ref.read(connectionProvider.notifier).send,
+                leftHanded: settings.leftHanded,
+                naturalScroll: settings.naturalScroll,
+                haptics: settings.haptics,
+                shortcuts: settings.shortcuts,
+              ),
             if (_keyboardOpen)
               KeyboardPanel(send: ref.read(connectionProvider.notifier).send),
           ],

@@ -149,5 +149,25 @@
       "t": "theme",
       "id": "orbit"
     }
+  },
+  {
+    "name": "key_volume_up",
+    "json": {
+      "t": "k",
+      "key": "volumeUp",
+      "mods": [],
+      "a": "press"
+    }
+  },
+  {
+    "name": "key_meta_d",
+    "json": {
+      "t": "k",
+      "key": "d",
+      "mods": [
+        "meta"
+      ],
+      "a": "press"
+    }
   }
 ]

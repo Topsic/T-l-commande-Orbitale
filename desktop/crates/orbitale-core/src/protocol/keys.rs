@@ -19,6 +19,17 @@ pub enum KeyName {
     Left,
     Right,
     Space,
+    VolumeUp,
+    VolumeDown,
+    VolumeMute,
+    PlayPause,
+    NextTrack,
+    PrevTrack,
+    PrintScreen,
+    Home,
+    End,
+    PageUp,
+    PageDown,
     Char(char),
 }
 
@@ -27,7 +38,7 @@ pub enum KeyName {
 #[error("touche inconnue : {0:?}")]
 pub struct UnknownKey(pub String);
 
-const NAMED: [(&str, KeyName); 10] = [
+const NAMED: [(&str, KeyName); 21] = [
     ("escape", KeyName::Escape),
     ("tab", KeyName::Tab),
     ("enter", KeyName::Enter),
@@ -38,6 +49,17 @@ const NAMED: [(&str, KeyName); 10] = [
     ("left", KeyName::Left),
     ("right", KeyName::Right),
     ("space", KeyName::Space),
+    ("volumeUp", KeyName::VolumeUp),
+    ("volumeDown", KeyName::VolumeDown),
+    ("volumeMute", KeyName::VolumeMute),
+    ("playPause", KeyName::PlayPause),
+    ("nextTrack", KeyName::NextTrack),
+    ("prevTrack", KeyName::PrevTrack),
+    ("printScreen", KeyName::PrintScreen),
+    ("home", KeyName::Home),
+    ("end", KeyName::End),
+    ("pageUp", KeyName::PageUp),
+    ("pageDown", KeyName::PageDown),
 ];
 
 impl FromStr for KeyName {
@@ -133,6 +155,27 @@ mod tests {
         assert_eq!("enter".parse::<KeyName>(), Ok(KeyName::Enter));
         assert_eq!("escape".parse::<KeyName>(), Ok(KeyName::Escape));
         assert_eq!("space".parse::<KeyName>(), Ok(KeyName::Space));
+    }
+
+    #[test]
+    fn media_and_navigation_keys_round_trip() {
+        for name in [
+            "volumeUp",
+            "volumeDown",
+            "volumeMute",
+            "playPause",
+            "nextTrack",
+            "prevTrack",
+            "printScreen",
+            "home",
+            "end",
+            "pageUp",
+            "pageDown",
+        ] {
+            let key: KeyName = name.parse().unwrap_or_else(|_| panic!("{name}"));
+            assert!(!matches!(key, KeyName::Char(_)), "{name}");
+            assert_eq!(key.to_string(), name);
+        }
     }
 
     #[test]

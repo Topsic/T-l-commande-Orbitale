@@ -40,6 +40,17 @@ fn key_of(k: &KeyName) -> Key {
         KeyName::Left => Key::LeftArrow,
         KeyName::Right => Key::RightArrow,
         KeyName::Space => Key::Space,
+        KeyName::VolumeUp => Key::VolumeUp,
+        KeyName::VolumeDown => Key::VolumeDown,
+        KeyName::VolumeMute => Key::VolumeMute,
+        KeyName::PlayPause => Key::MediaPlayPause,
+        KeyName::NextTrack => Key::MediaNextTrack,
+        KeyName::PrevTrack => Key::MediaPrevTrack,
+        KeyName::PrintScreen => Key::PrintScr,
+        KeyName::Home => Key::Home,
+        KeyName::End => Key::End,
+        KeyName::PageUp => Key::PageUp,
+        KeyName::PageDown => Key::PageDown,
         KeyName::Char(c) => Key::Unicode(*c),
     }
 }

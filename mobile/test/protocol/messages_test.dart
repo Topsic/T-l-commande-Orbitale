@@ -31,6 +31,8 @@ final Map<String, ClientMessage> _dartEquivalents = {
   ], KeyAction.down),
   'ping': const PingMsg(),
   'pong': const PongMsg(),
+  'key_volume_up': const KeyMsg('volumeUp', [], KeyAction.press),
+  'key_meta_d': const KeyMsg('d', [Modifier.meta], KeyAction.press),
   'theme': const ThemeMsg('nebula', accent: '#a78bfa'),
   'theme_default_accent': const ThemeMsg('orbit'),
 };

@@ -74,4 +74,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(c.read(settingsProvider).value!.accent, isNull);
   });
+
+  testWidgets('one-hand mode and the hand can be switched', (tester) async {
+    final c = await _pump(tester);
+    await tester.scrollUntilVisible(
+      find.text('Mode une main'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Mode une main'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Main gauche'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Main gauche'));
+    await tester.pumpAndSettle();
+    final s = c.read(settingsProvider).value!;
+    expect(s.oneHand, isTrue);
+    expect(s.leftHanded, isTrue);
+  });
+
+  testWidgets('the shortcuts row opens the picker', (tester) async {
+    await _pump(tester);
+    await tester.scrollUntilVisible(
+      find.text('Raccourcis'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('6 affichés'), findsOneWidget);
+    await tester.tap(find.text('Raccourcis'));
+    await tester.pumpAndSettle();
+    expect(find.text('Changer de fenêtre'), findsOneWidget);
+  });
 }
