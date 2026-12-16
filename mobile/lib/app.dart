@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'connection/connection_controller.dart';
 import 'l10n/gen/app_localizations.dart';
+import 'screens/about_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/remote_screen.dart';
 import 'screens/scanner_screen.dart';
@@ -63,6 +64,7 @@ class _OrbitaleAppState extends ConsumerState<OrbitaleApp> {
         '/scan': (_) => const ScannerScreen(),
         '/remote': (_) => const RemoteScreen(),
         '/settings': (_) => const SettingsScreen(),
+        '/about': (_) => const AboutScreen(),
       },
     );
   }
