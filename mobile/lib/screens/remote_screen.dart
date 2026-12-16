@@ -54,7 +54,30 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(conn is Connected ? l10n.connectedTo(conn.pcName) : ''),
+        title: conn is Connected
+            ? Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  // Le nom seul tient dans la barre ; la phrase complète
+                  // reste pour les lecteurs d'écran.
+                  Flexible(
+                    child: Semantics(
+                      label: l10n.connectedTo(conn.pcName),
+                      excludeSemantics: true,
+                      child: Text(conn.pcName, overflow: TextOverflow.ellipsis),
+                    ),
+                  ),
+                ],
+              )
+            : null,
         actions: [
           IconButton(
             tooltip: l10n.keyboard,
@@ -80,7 +103,7 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
           children: [
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                 child: TouchpadView(
                   send: ref.read(connectionProvider.notifier).send,
                   sensitivity: settings.sensitivity,
