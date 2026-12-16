@@ -18,5 +18,13 @@
   "invalidQr": "This QR code is not from Orbital Remote.",
   "cameraUnavailable": "Camera unavailable. Allow camera access in Settings.",
   "connectedTo": "Connected to {pcName}",
-  "disconnect": "Disconnect"
+  "disconnect": "Disconnect",
+  "settingsTitle": "Settings",
+  "sensitivity": "Sensitivity",
+  "naturalScroll": "Natural scrolling",
+  "naturalScrollHint": "Content follows your fingers, like on a phone",
+  "haptics": "Vibrate on click",
+  "language": "Language",
+  "languageSystem": "Phone language",
+  "touchpadHint": "Slide to move the pointer\nTap to click · two fingers to right-click and scroll\nDouble-tap and hold to drag"
 }

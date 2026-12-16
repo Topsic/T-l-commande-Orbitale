@@ -10,6 +10,8 @@ import 'l10n/gen/app_localizations.dart';
 import 'screens/home_screen.dart';
 import 'screens/remote_screen.dart';
 import 'screens/scanner_screen.dart';
+import 'screens/settings_screen.dart';
+import 'settings/settings.dart';
 import 'theme.dart';
 
 /// Widget racine. [locale] force une langue (tests, réglages) ; sinon celle du
@@ -48,7 +50,7 @@ class _OrbitaleAppState extends ConsumerState<OrbitaleApp> {
       onGenerateTitle: (context) => AppLocalizations.of(context).homeTitle,
       debugShowCheckedModeBanner: false,
       theme: orbitaleTheme(),
-      locale: widget.locale,
+      locale: widget.locale ?? ref.watch(settingsProvider).value?.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -60,6 +62,7 @@ class _OrbitaleAppState extends ConsumerState<OrbitaleApp> {
         '/': (_) => const HomeScreen(),
         '/scan': (_) => const ScannerScreen(),
         '/remote': (_) => const RemoteScreen(),
+        '/settings': (_) => const SettingsScreen(),
       },
     );
   }
