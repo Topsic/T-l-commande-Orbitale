@@ -34,6 +34,7 @@ final Map<String, ClientMessage> _dartEquivalents = {
   'pong': const PongMsg(),
   'key_volume_up': const KeyMsg('volumeUp', [], KeyAction.press),
   'key_meta_d': const KeyMsg('d', [Modifier.meta], KeyAction.press),
+  'key_f5': const KeyMsg('f5', [Modifier.alt], KeyAction.press),
   'theme': const ThemeMsg('nebula', accent: '#a78bfa'),
   'theme_default_accent': const ThemeMsg('orbit'),
   'pad': const PadState(
@@ -63,7 +64,8 @@ void main() {
     test('every fixture a current phone sends has a Dart equivalent', () {
       final names = fixtures.map((f) => f['name']).toSet()
         ..remove('key_no_mods_field')
-        ..remove('hello_proto1');
+        ..remove('hello_proto1')
+        ..remove('hello_proto2');
       expect(names, equals(_dartEquivalents.keys.toSet()));
     });
   });
@@ -95,6 +97,22 @@ void main() {
         'state': 'no_driver',
       });
       expect((m as PadStatusMsg).state, 'no_driver');
+    });
+
+    test('rumble exposes both motors', () {
+      final m = ServerMessage.fromJson({'t': 'rumble', 'l': 0.5, 'r': 1});
+      m as RumbleMsg;
+      expect((m.l, m.r), (0.5, 1.0));
+    });
+
+    test('rumble outside 0..1 throws FormatException', () {
+      for (final bad in [
+        {'t': 'rumble', 'l': -0.1, 'r': 0},
+        {'t': 'rumble', 'l': 0, 'r': 1.5},
+        {'t': 'rumble', 'l': 0},
+      ]) {
+        expect(() => ServerMessage.fromJson(bad), throwsFormatException);
+      }
     });
 
     test('error exposes its code', () {

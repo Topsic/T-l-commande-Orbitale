@@ -375,7 +375,7 @@ async fn proto_mismatch_rejected() {
     let h = Harness::new().await;
     let mut ws = h.connect().await;
     let mut msg = pair_msg(&h.token(), "a");
-    msg["proto"] = json!(3);
+    msg["proto"] = json!(4);
     send(&mut ws, msg).await;
     assert_eq!(
         recv(&mut ws).await.unwrap(),

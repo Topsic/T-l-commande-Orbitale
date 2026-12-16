@@ -303,7 +303,8 @@ class ConnectionController extends Notifier<ConnState> {
         unawaited(_fail(code));
       case PadStatusMsg(:final state):
         ref.read(padStatusProvider.notifier).report(state);
-      case PairedMsg() || WelcomeMsg() || ServerPong():
+      // Relayée à l'écran manette à l'étape « vibrations » de la v3.
+      case RumbleMsg() || PairedMsg() || WelcomeMsg() || ServerPong():
         break;
     }
   }

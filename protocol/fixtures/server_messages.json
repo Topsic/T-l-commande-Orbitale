@@ -83,5 +83,13 @@
       "t": "padStatus",
       "state": "no_driver"
     }
+  },
+  {
+    "name": "rumble",
+    "json": {
+      "t": "rumble",
+      "l": 0.5,
+      "r": 1.0
+    }
   }
 ]
