@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'connection/connection_controller.dart';
+import 'connection/wifi_lock.dart';
 import 'l10n/gen/app_localizations.dart';
 import 'screens/about_screen.dart';
 import 'screens/home_screen.dart';
@@ -47,6 +48,7 @@ class _OrbitaleAppState extends ConsumerState<OrbitaleApp> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(wifiLockKeeperProvider);
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).homeTitle,
       debugShowCheckedModeBanner: false,
