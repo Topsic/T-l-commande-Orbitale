@@ -1,7 +1,94 @@
 {
   "@@locale": "fr",
   "homeTitle": "Télécommande Orbitale",
-  "@homeTitle": { "description": "Nom de l'app, affiché en titre de l'accueil" },
+  "@homeTitle": {
+    "description": "Nom de l'app, affiché en titre de l'accueil"
+  },
   "scanButton": "Scanner le QR code",
-  "@scanButton": { "description": "Bouton principal qui ouvre le scanner" }
+  "@scanButton": {
+    "description": "Bouton principal qui ouvre le scanner"
+  },
+  "knownPcsTitle": "Mes PC",
+  "@knownPcsTitle": {
+    "description": "Titre de la liste des PC déjà appairés"
+  },
+  "emptyHint": "Aucun PC pour l'instant. Ouvrez Télécommande Orbitale sur votre PC, puis scannez le QR code affiché.",
+  "@emptyHint": {
+    "description": "Accueil sans PC connu"
+  },
+  "connecting": "Connexion…",
+  "@connecting": {
+    "description": "Connexion en cours"
+  },
+  "pcRemoved": "{pcName} retiré",
+  "@pcRemoved": {
+    "description": "Après avoir glissé un PC pour le supprimer",
+    "placeholders": {
+      "pcName": {
+        "type": "String"
+      }
+    }
+  },
+  "tapToConnect": "Toucher pour se connecter",
+  "@tapToConnect": {
+    "description": "Sous-titre d'un PC connu"
+  },
+  "errorBadToken": "Code expiré, affichez un nouveau QR sur le PC",
+  "@errorBadToken": {
+    "description": "Jeton refusé ou expiré"
+  },
+  "errorUnreachable": "PC introuvable : même Wi-Fi ?",
+  "@errorUnreachable": {
+    "description": "Aucune adresse du PC ne répond"
+  },
+  "errorRevoked": "Ce téléphone a été retiré du PC. Scannez à nouveau le QR code.",
+  "@errorRevoked": {
+    "description": "Appareil révoqué sur le PC"
+  },
+  "errorRateLimited": "Trop de tentatives. Réessayez dans une minute.",
+  "@errorRateLimited": {
+    "description": "Limitation des échecs"
+  },
+  "errorProtoMismatch": "Mettez à jour l'app : le PC utilise une autre version.",
+  "@errorProtoMismatch": {
+    "description": "Versions de protocole différentes"
+  },
+  "errorGeneric": "Connexion impossible ({code})",
+  "@errorGeneric": {
+    "description": "Erreur sans message dédié",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "scannerTitle": "Scanner le QR du PC",
+  "@scannerTitle": {
+    "description": "Titre de l'écran du scanner"
+  },
+  "scannerHint": "Visez le QR code affiché par Télécommande Orbitale sur votre PC.",
+  "@scannerHint": {
+    "description": "Aide sous la caméra"
+  },
+  "invalidQr": "Ce QR code ne vient pas de Télécommande Orbitale.",
+  "@invalidQr": {
+    "description": "QR lu mais pas au bon format"
+  },
+  "cameraUnavailable": "Caméra indisponible. Autorisez l'accès à la caméra dans les réglages.",
+  "@cameraUnavailable": {
+    "description": "Caméra refusée ou absente"
+  },
+  "connectedTo": "Connecté à {pcName}",
+  "@connectedTo": {
+    "description": "Écran télécommande",
+    "placeholders": {
+      "pcName": {
+        "type": "String"
+      }
+    }
+  },
+  "disconnect": "Se déconnecter",
+  "@disconnect": {
+    "description": "Quitter la télécommande"
+  }
 }
