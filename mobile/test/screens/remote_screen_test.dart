@@ -116,4 +116,15 @@ void main() {
     expect(find.text('Sensibilité'), findsOneWidget);
     expect(find.text('Défilement naturel'), findsOneWidget);
   });
+
+  testWidgets('keyboard button opens the keyboard panel', (tester) async {
+    final c = await pumpApp(tester, const Idle());
+    c.set(const Connected('Bureau'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Clavier'));
+    await tester.pumpAndSettle();
+    tester.testTextInput.enterText(' x');
+    await tester.pump();
+    expect(c.sent.last, {'t': 'txt', 'v': 'x'});
+  });
 }

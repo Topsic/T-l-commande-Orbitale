@@ -26,5 +26,15 @@
   "haptics": "Vibrate on click",
   "language": "Language",
   "languageSystem": "Phone language",
-  "touchpadHint": "Slide to move the pointer\nTap to click · two fingers to right-click and scroll\nDouble-tap and hold to drag"
+  "touchpadHint": "Slide to move the pointer\nTap to click · two fingers to right-click and scroll\nDouble-tap and hold to drag",
+  "keyboard": "Keyboard",
+  "keyShift": "Shift",
+  "keyEscape": "Esc",
+  "keyEnter": "Enter",
+  "keyBackspace": "Backspace",
+  "keyDelete": "Del",
+  "keyLeft": "Left",
+  "keyUp": "Up",
+  "keyDown": "Down",
+  "keyRight": "Right"
 }

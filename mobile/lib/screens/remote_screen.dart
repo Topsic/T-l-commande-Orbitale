@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../connection/connection_controller.dart';
+import '../keyboard/keyboard_panel.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../settings/settings.dart';
 import '../touchpad/touchpad_view.dart';
@@ -23,6 +24,7 @@ class RemoteScreen extends ConsumerStatefulWidget {
 
 class _RemoteScreenState extends ConsumerState<RemoteScreen> {
   late final void Function(bool) _keepScreenOn;
+  bool _keyboardOpen = false;
 
   @override
   void initState() {
@@ -55,6 +57,13 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
         title: Text(conn is Connected ? l10n.connectedTo(conn.pcName) : ''),
         actions: [
           IconButton(
+            tooltip: l10n.keyboard,
+            isSelected: _keyboardOpen,
+            icon: const Icon(Icons.keyboard_outlined),
+            selectedIcon: const Icon(Icons.keyboard),
+            onPressed: () => setState(() => _keyboardOpen = !_keyboardOpen),
+          ),
+          IconButton(
             tooltip: l10n.settingsTitle,
             icon: const Icon(Icons.tune),
             onPressed: () => Navigator.of(context).pushNamed('/settings'),
@@ -67,15 +76,23 @@ class _RemoteScreenState extends ConsumerState<RemoteScreen> {
         ],
       ),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: TouchpadView(
-            send: ref.read(connectionProvider.notifier).send,
-            sensitivity: settings.sensitivity,
-            naturalScroll: settings.naturalScroll,
-            haptics: settings.haptics,
-            hint: l10n.touchpadHint,
-          ),
+        child: Column(
+          children: [
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: TouchpadView(
+                  send: ref.read(connectionProvider.notifier).send,
+                  sensitivity: settings.sensitivity,
+                  naturalScroll: settings.naturalScroll,
+                  haptics: settings.haptics,
+                  hint: l10n.touchpadHint,
+                ),
+              ),
+            ),
+            if (_keyboardOpen)
+              KeyboardPanel(send: ref.read(connectionProvider.notifier).send),
+          ],
         ),
       ),
     );
