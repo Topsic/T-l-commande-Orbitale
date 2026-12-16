@@ -1,6 +1,7 @@
-// Fenêtre principale : QR d'appairage et état de la connexion.
+// Fenêtre principale : QR d'appairage, téléphones appairés et réglages.
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { ExpiryWatcher } from "./expiry.ts";
 
 interface PairingView {
   svg: string;
@@ -24,6 +25,10 @@ interface DevicePayload {
   name: string | null;
 }
 
+const IDLE_STATUS = "Scannez ce code avec l'appli Orbitale sur votre téléphone.";
+/** Délai pendant lequel « Révoquer » attend la confirmation. */
+const CONFIRM_MS = 4000;
+
 const $ = <T extends HTMLElement>(selector: string): T => {
   const el = document.querySelector<T>(selector);
   if (!el) throw new Error(`élément manquant : ${selector}`);
@@ -38,9 +43,10 @@ const status = $<HTMLElement>("#status");
 const refreshButton = $<HTMLButtonElement>("#refresh");
 const deviceList = $<HTMLUListElement>("#devices");
 const noDevices = $<HTMLElement>("#no-devices");
-
 const firewallBanner = $<HTMLElement>("#firewall");
 const autostart = $<HTMLInputElement>("#autostart");
+
+const emptyText = noDevices.textContent ?? "";
 
 async function loadSystem(): Promise<void> {
   firewallBanner.hidden = await invoke<boolean>("firewall_rule_present").catch(() => true);
@@ -56,30 +62,53 @@ autostart.addEventListener("change", () => {
 
 const dateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium" });
 
+function revokeButton(device: DeviceView): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "revoke";
+  button.textContent = "Révoquer";
+  let timer = 0;
+  const reset = (): void => {
+    window.clearTimeout(timer);
+    button.classList.remove("confirm");
+    button.textContent = "Révoquer";
+  };
+  button.addEventListener("click", () => {
+    if (!button.classList.contains("confirm")) {
+      // Premier clic : on demande confirmation sur place, sans boîte modale.
+      button.classList.add("confirm");
+      button.textContent = "Confirmer ?";
+      timer = window.setTimeout(reset, CONFIRM_MS);
+      return;
+    }
+    reset();
+    button.disabled = true;
+    void invoke<boolean>("revoke_device", { id: device.id }).finally(loadDevices);
+  });
+  button.addEventListener("blur", reset);
+  return button;
+}
+
 function renderDevices(devices: DeviceView[]): void {
   noDevices.hidden = devices.length > 0;
+  noDevices.classList.remove("error");
+  noDevices.textContent = emptyText;
   deviceList.replaceChildren(
     ...devices.map((d) => {
       const item = document.createElement("li");
-      const info = document.createElement("div");
-      const name = document.createElement("strong");
+      const who = document.createElement("div");
+      who.className = "who";
+      const name = document.createElement("span");
+      name.className = "name";
       name.textContent = d.name; // textContent : le nom vient du téléphone.
+      name.title = d.name;
       const meta = document.createElement("span");
-      meta.className = "muted";
+      meta.className = d.connected ? "meta online" : "meta";
       meta.textContent = d.connected
-        ? "Connecté"
+        ? "Connecté en ce moment"
         : `Appairé le ${dateFormat.format(new Date(d.pairedAt * 1000))}`;
-      if (d.connected) meta.classList.add("online");
-      info.append(name, meta);
-      const revoke = document.createElement("button");
-      revoke.type = "button";
-      revoke.className = "danger";
-      revoke.textContent = "Révoquer";
-      revoke.addEventListener("click", () => {
-        if (!confirm(`Révoquer « ${d.name} » ? Il devra scanner un nouveau code.`)) return;
-        void invoke<boolean>("revoke_device", { id: d.id }).then(loadDevices);
-      });
-      item.append(info, revoke);
+      who.append(name, meta);
+      item.append(who, revokeButton(d));
       return item;
     }),
   );
@@ -89,13 +118,16 @@ async function loadDevices(): Promise<void> {
   try {
     renderDevices(await invoke<DeviceView[]>("list_devices"));
   } catch (err) {
+    deviceList.replaceChildren();
     noDevices.hidden = false;
-    noDevices.textContent = `Liste indisponible : ${String(err)}`;
+    noDevices.classList.add("error");
+    noDevices.textContent = `Impossible de lire la liste : ${String(err)}`;
   }
 }
 
-let expiresAt = 0;
 let loading = false;
+const expiry = new ExpiryWatcher(() => void load("refresh_pairing"));
+const nowSeconds = (): number => Math.floor(Date.now() / 1000);
 
 function render(view: PairingView): void {
   // Le SVG est produit localement par orbitale-core, jamais à partir d'une saisie.
@@ -104,34 +136,44 @@ function render(view: PairingView): void {
   pcName.textContent = view.pcName;
   address.textContent =
     view.hosts.length > 0
-      ? `${view.hosts.join(" · ")} — port ${view.port}`
-      : "Aucun réseau local détecté : connectez ce PC au Wi-Fi.";
-  expiresAt = view.expiresAt;
+      ? view.hosts.map((h) => `${h}:${view.port}`).join("  ·  ")
+      : "Aucun réseau local détecté. Connectez ce PC au Wi-Fi.";
+  expiry.setExpiry(view.expiresAt);
   tick();
 }
 
 async function load(command: "get_pairing" | "refresh_pairing"): Promise<void> {
   if (loading) return;
   loading = true;
+  qr.classList.add("stale");
+  refreshButton.disabled = true;
   try {
     render(await invoke<PairingView>(command));
   } catch (err) {
-    qr.textContent = `Impossible de générer le code : ${String(err)}`;
+    const message = document.createElement("span");
+    message.className = "qr-error";
+    message.textContent = `Impossible de créer le code : ${String(err)}`;
+    qr.replaceChildren(message);
   } finally {
     loading = false;
+    qr.classList.remove("stale");
+    refreshButton.disabled = false;
   }
 }
 
 function tick(): void {
-  const left = Math.max(0, expiresAt - Math.floor(Date.now() / 1000));
+  const now = nowSeconds();
+  const left = expiry.secondsLeft(now);
   const min = Math.floor(left / 60);
   const sec = String(left % 60).padStart(2, "0");
-  countdown.textContent = `Code valable encore ${min}:${sec}`;
-  if (left === 0 && expiresAt > 0) void listen("devices-changed", () => void loadDevices());
+  countdown.textContent = `Valable encore ${min}:${sec}`;
+  countdown.classList.toggle("ending", left < 60);
+  expiry.tick(now);
+}
 
-void load("get_pairing");
-void loadDevices();
-void loadSystem();
+function showStatus(phone: string | null): void {
+  status.textContent = phone === null ? IDLE_STATUS : `${phone} est connecté`;
+  status.classList.toggle("online", phone !== null);
 }
 
 refreshButton.addEventListener("click", () => void load("refresh_pairing"));
@@ -139,14 +181,9 @@ setInterval(tick, 1000);
 
 void listen("pairing-changed", () => void load("get_pairing"));
 void listen<DevicePayload>("device-connected", ({ payload }) => {
-  status.textContent = `Connecté : ${payload.name ?? payload.deviceId}`;
-  status.classList.add("online");
+  showStatus(payload.name ?? payload.deviceId);
 });
-void listen<DevicePayload>("device-disconnected", () => {
-  status.textContent = "Aucun téléphone connecté";
-  status.classList.remove("online");
-});
-
+void listen<DevicePayload>("device-disconnected", () => showStatus(null));
 void listen("devices-changed", () => void loadDevices());
 
 void load("get_pairing");

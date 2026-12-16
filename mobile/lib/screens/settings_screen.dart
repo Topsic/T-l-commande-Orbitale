@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/gen/app_localizations.dart';
@@ -16,16 +17,25 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: const EdgeInsets.only(bottom: 24),
         children: [
+          _Section(l10n.sectionTouchpad),
           ListTile(
             title: Text(l10n.sensitivity),
-            subtitle: Slider(
+            trailing: Text(
+              '×${NumberFormat('0.##', l10n.localeName).format(s.sensitivity)}',
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Slider(
               value: s.sensitivity,
               min: Settings.minSensitivity,
               max: Settings.maxSensitivity,
               divisions: 10,
-              label: '×${s.sensitivity.toStringAsFixed(2)}',
               onChanged: (v) =>
                   notifier.change((s) => s.copyWith(sensitivity: v)),
             ),
@@ -42,6 +52,7 @@ class SettingsScreen extends ConsumerWidget {
             value: s.haptics,
             onChanged: (v) => notifier.change((s) => s.copyWith(haptics: v)),
           ),
+          _Section(l10n.sectionApp),
           ListTile(
             title: Text(l10n.language),
             trailing: DropdownButton<String>(
@@ -61,14 +72,26 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
           ),
-          const Divider(),
           ListTile(
-            leading: const Icon(Icons.info_outline),
             title: Text(l10n.aboutTitle),
+            trailing: const Icon(Icons.chevron_right),
             onTap: () => Navigator.of(context).pushNamed('/about'),
           ),
         ],
       ),
     );
   }
+}
+
+/// Titre d'un groupe de réglages, avec plus d'air au-dessus qu'en dessous.
+class _Section extends StatelessWidget {
+  const _Section(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 24, 20, 4),
+    child: Text(label, style: Theme.of(context).textTheme.titleSmall),
+  );
 }

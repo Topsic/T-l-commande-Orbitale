@@ -3,10 +3,9 @@
   "homeTitle": "Orbital Remote",
   "scanButton": "Scan the QR code",
   "knownPcsTitle": "My PCs",
-  "emptyHint": "No PC yet. Open Orbital Remote on your PC, then scan the QR code it shows.",
+  "emptyHint": "Open Orbital Remote on your PC, then scan the QR code it shows.",
   "connecting": "Connecting…",
   "pcRemoved": "{pcName} removed",
-  "tapToConnect": "Tap to connect",
   "errorBadToken": "Code expired, show a new QR on the PC",
   "errorUnreachable": "PC not found: same Wi-Fi?",
   "errorRevoked": "This phone was removed from the PC. Scan the QR code again.",
@@ -45,5 +44,17 @@
   "aboutDescription": "Turn your phone into a mouse and keyboard to control your PC on the same Wi-Fi. No data leaves your local network.",
   "aboutLicense": "Free software under the MIT license.",
   "privacyPolicy": "Privacy policy",
-  "openSourceLicenses": "Open source licenses"
+  "openSourceLicenses": "Open source licenses",
+  "emptyTitle": "No PC yet",
+  "lastConnected": "Last connected {date}",
+  "@lastConnected": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMd"
+      }
+    }
+  },
+  "sectionTouchpad": "Touchpad",
+  "sectionApp": "App"
 }

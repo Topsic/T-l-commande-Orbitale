@@ -54,7 +54,8 @@ void main() {
     c.set(const Connected('Bureau'));
     await tester.pumpAndSettle();
     expect(find.byType(RemoteScreen), findsOneWidget);
-    expect(find.text('Connecté à Bureau'), findsOneWidget);
+    expect(find.text('Bureau'), findsOneWidget);
+    expect(find.bySemanticsLabel('Connecté à Bureau'), findsOneWidget);
   });
 
   testWidgets('tap_on_touchpad_sends_left_click', (tester) async {
@@ -64,6 +65,20 @@ void main() {
     await tester.tap(find.byKey(const Key('touchpad')));
     await tester.pumpAndSettle();
     expect(c.sent, contains(equals({'t': 'b', 'btn': 'left', 'a': 'click'})));
+  });
+
+  testWidgets('a finger on the touchpad shows a touch dot', (tester) async {
+    final c = await pumpApp(tester, const Idle());
+    c.set(const Connected('Bureau'));
+    await tester.pumpAndSettle();
+    final gesture = await tester.startGesture(
+      tester.getCenter(find.byKey(const Key('touchpad'))),
+    );
+    await tester.pump();
+    expect(find.byKey(const Key('touch-dot')), findsOneWidget);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('touch-dot')), findsNothing);
   });
 
   testWidgets('dragging on the touchpad sends moves', (tester) async {
@@ -115,6 +130,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sensibilité'), findsOneWidget);
     expect(find.text('Défilement naturel'), findsOneWidget);
+    expect(find.text('×1'), findsOneWidget);
   });
 
   testWidgets('keyboard button opens the keyboard panel', (tester) async {

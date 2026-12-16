@@ -8,35 +8,54 @@
   </head>
   <body>
     <main class="app">
-      <header>
+      <header class="top">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true">
+          <ellipse cx="16" cy="16" rx="14" ry="6.5" transform="rotate(-24 16 16)" />
+          <circle class="planet" cx="16" cy="16" r="6" />
+          <circle class="moon" cx="27.6" cy="10.4" r="2.2" />
+        </svg>
         <h1>Télécommande Orbitale</h1>
-        <p class="subtitle">Scannez le code avec l'app sur votre téléphone</p>
       </header>
+
       <aside id="firewall" class="banner" role="alert" hidden>
-        <strong>Le pare-feu peut bloquer votre téléphone.</strong>
-        Si Windows vous le demande, autorisez Télécommande Orbitale sur les
-        <em>réseaux privés</em>. Sinon : Paramètres › Confidentialité et
-        sécurité › Sécurité Windows › Pare-feu › Autoriser une application.
+        <p><strong>Le pare-feu peut bloquer votre téléphone.</strong></p>
+        <p>
+          Si Windows le demande, autorisez l'appli sur les réseaux privés.
+          Sinon, ouvrez Sécurité Windows, puis Pare-feu, puis « Autoriser une
+          application ».
+        </p>
       </aside>
-      <section id="pairing" class="card">
+
+      <section id="pairing" class="pairing" aria-label="Appairage">
+        <p id="status" class="status" aria-live="polite">
+          Scannez ce code avec l'appli Orbitale sur votre téléphone.
+        </p>
         <div id="qr" class="qr" role="img" aria-label="QR code d'appairage">
-          <p class="muted">Démarrage…</p>
+          <span class="qr-wait">Préparation du code…</span>
         </div>
         <p id="pc-name" class="pc-name"></p>
-        <p id="address" class="muted"></p>
-        <p id="countdown" class="muted" aria-live="polite"></p>
-        <button id="refresh" type="button">Nouveau code</button>
+        <p id="address" class="address"></p>
+        <div class="validity">
+          <span id="countdown" class="countdown"></span>
+          <button id="refresh" type="button" class="quiet">Nouveau code</button>
+        </div>
       </section>
-      <p id="status" class="status" aria-live="polite">Aucun téléphone connecté</p>
-      <section class="card devices" aria-labelledby="devices-title">
-        <h2 id="devices-title">Appareils appairés</h2>
+
+      <section class="devices" aria-labelledby="devices-title">
+        <h2 id="devices-title">Téléphones appairés</h2>
         <ul id="devices" class="device-list"></ul>
-        <p id="no-devices" class="muted">Aucun appareil appairé pour l'instant.</p>
+        <p id="no-devices" class="empty">
+          Aucun pour l'instant. Le premier téléphone qui scanne le code
+          apparaîtra ici.
+        </p>
       </section>
-      <label class="option">
-        <input id="autostart" type="checkbox" />
-        Lancer au démarrage de Windows
-      </label>
+
+      <footer class="foot">
+        <label class="switch">
+          <input id="autostart" type="checkbox" role="switch" />
+          <span>Lancer au démarrage de Windows</span>
+        </label>
+      </footer>
     </main>
     <script type="module" src="./src/main.ts"></script>
   </body>
