@@ -1,6 +1,7 @@
 // Fenêtre principale : QR d'appairage et état de la connexion.
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { ExpiryWatcher } from "./expiry.ts";
 
 interface PairingView {
   svg: string;
@@ -94,8 +95,9 @@ async function loadDevices(): Promise<void> {
   }
 }
 
-let expiresAt = 0;
 let loading = false;
+const expiry = new ExpiryWatcher(() => void load("refresh_pairing"));
+const nowSeconds = (): number => Math.floor(Date.now() / 1000);
 
 function render(view: PairingView): void {
   // Le SVG est produit localement par orbitale-core, jamais à partir d'une saisie.
@@ -106,7 +108,7 @@ function render(view: PairingView): void {
     view.hosts.length > 0
       ? `${view.hosts.join(" · ")} — port ${view.port}`
       : "Aucun réseau local détecté : connectez ce PC au Wi-Fi.";
-  expiresAt = view.expiresAt;
+  expiry.setExpiry(view.expiresAt);
   tick();
 }
 
@@ -123,15 +125,12 @@ async function load(command: "get_pairing" | "refresh_pairing"): Promise<void> {
 }
 
 function tick(): void {
-  const left = Math.max(0, expiresAt - Math.floor(Date.now() / 1000));
+  const now = nowSeconds();
+  const left = expiry.secondsLeft(now);
   const min = Math.floor(left / 60);
   const sec = String(left % 60).padStart(2, "0");
   countdown.textContent = `Code valable encore ${min}:${sec}`;
-  if (left === 0 && expiresAt > 0) void listen("devices-changed", () => void loadDevices());
-
-void load("get_pairing");
-void loadDevices();
-void loadSystem();
+  expiry.tick(now);
 }
 
 refreshButton.addEventListener("click", () => void load("refresh_pairing"));
