@@ -1,7 +1,11 @@
 //! Fil système dédié à l'injection : les appels au système sont bloquants.
 
-use tokio::sync::mpsc;
+use std::time::Instant;
 
+use tokio::sync::mpsc;
+use tokio::sync::mpsc::error::TryRecvError;
+
+use super::pacer::{Pacer, STEP};
 use super::{Dispatcher, InputBackend};
 use crate::server::InputCommand;
 
@@ -27,12 +31,58 @@ pub fn spawn_input_worker<B: InputBackend + 'static>(
                 }
             };
             let mut dispatcher = Dispatcher::new(backend);
-            while let Some(cmd) = rx.blocking_recv() {
-                if let Err(e) = dispatcher.apply(cmd) {
+            let mut pacer = Pacer::default();
+            let mut last_step = Instant::now() - STEP;
+            let apply = |d: &mut Dispatcher<B>, cmd| {
+                if let Err(e) = d.apply(cmd) {
                     eprintln!("injection : {e:#}");
                 }
+            };
+            loop {
+                let cmd = if pacer.is_idle() {
+                    match rx.blocking_recv() {
+                        Some(cmd) => cmd,
+                        None => break,
+                    }
+                } else {
+                    match rx.try_recv() {
+                        Ok(cmd) => cmd,
+                        Err(TryRecvError::Empty) => {
+                            std::thread::sleep(STEP.saturating_sub(last_step.elapsed()));
+                            if let Some((dx, dy)) = pacer.step() {
+                                apply(&mut dispatcher, InputCommand::Move { dx, dy });
+                            }
+                            last_step = Instant::now();
+                            continue;
+                        }
+                        Err(TryRecvError::Disconnected) => break,
+                    }
+                };
+                match cmd {
+                    InputCommand::Move { dx, dy } => {
+                        pacer.add(dx, dy);
+                        // Premier pas tout de suite : pas de retard ajouté
+                        // quand les messages arrivent régulièrement.
+                        if last_step.elapsed() >= STEP {
+                            if let Some((dx, dy)) = pacer.step() {
+                                apply(&mut dispatcher, InputCommand::Move { dx, dy });
+                            }
+                            last_step = Instant::now();
+                        }
+                    }
+                    other => {
+                        // Le mouvement en attente passe avant le clic.
+                        if let Some((dx, dy)) = pacer.drain() {
+                            apply(&mut dispatcher, InputCommand::Move { dx, dy });
+                        }
+                        apply(&mut dispatcher, other);
+                    }
+                }
             }
-            let _ = dispatcher.apply(InputCommand::ReleaseAll);
+            if let Some((dx, dy)) = pacer.drain() {
+                apply(&mut dispatcher, InputCommand::Move { dx, dy });
+            }
+            apply(&mut dispatcher, InputCommand::ReleaseAll);
         })
         .expect("création du fil d'injection");
     tx
@@ -76,12 +126,11 @@ mod tests {
         }
     }
 
-    fn wait_for(calls: &Arc<Mutex<Vec<Call>>>, n: usize) -> Vec<Call> {
-        let start = Instant::now();
-        while calls.lock().unwrap().len() < n && start.elapsed() < Duration::from_secs(2) {
-            std::thread::sleep(Duration::from_millis(5));
-        }
-        calls.lock().unwrap().clone()
+    fn moved(calls: &[Call]) -> (i32, i32) {
+        calls.iter().fold((0, 0), |(x, y), c| match c {
+            Call::Move(dx, dy) => (x + dx, y + dy),
+            _ => (x, y),
+        })
     }
 
     #[test]
@@ -97,14 +146,44 @@ mod tests {
         })
         .unwrap();
         tx.blocking_send(InputCommand::ReleaseAll).unwrap();
+        let start = Instant::now();
+        while !calls
+            .lock()
+            .unwrap()
+            .contains(&Call::Button(MouseBtn::Left, false))
+            && start.elapsed() < Duration::from_secs(2)
+        {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        let got = calls.lock().unwrap().clone();
+        let n = got.len();
+        assert_eq!(moved(&got), (5, -3));
         assert_eq!(
-            wait_for(&calls, 3),
+            got[n - 2..],
             [
-                Call::Move(5, -3),
                 Call::Button(MouseBtn::Left, true),
                 Call::Button(MouseBtn::Left, false),
             ]
         );
+    }
+
+    #[test]
+    fn a_burst_of_moves_is_spread_out() {
+        let calls = Arc::new(Mutex::new(Vec::new()));
+        let shared = calls.clone();
+        let tx = spawn_input_worker(move || Ok(SharedMock(shared)));
+        tx.blocking_send(InputCommand::Move { dx: 40.0, dy: 0.0 })
+            .unwrap();
+        let start = Instant::now();
+        while moved(&calls.lock().unwrap()) != (40, 0) && start.elapsed() < Duration::from_secs(2) {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        let got = calls.lock().unwrap().clone();
+        assert_eq!(moved(&got), (40, 0));
+        assert!(got.len() >= 3, "burst applied in one jump: {got:?}");
+        assert!(got
+            .iter()
+            .all(|c| matches!(c, Call::Move(dx, _) if *dx <= 20)));
     }
 
     #[test]
