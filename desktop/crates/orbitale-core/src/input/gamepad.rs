@@ -48,16 +48,21 @@ pub trait VirtualPad: Send {
     fn update(&mut self, report: &PadReport) -> Result<(), PadStatus>;
 }
 
+/// Reçoit les vibrations demandées par les jeux : (gros moteur, petit
+/// moteur), de 0 à 255. Peut être appelé depuis un autre fil, y compris
+/// juste après le débranchement.
+pub type RumbleSink = Box<dyn Fn(u8, u8) + Send + Sync>;
+
 /// Sait brancher des manettes virtuelles.
 pub trait PadBackend: Send + Sync {
-    fn plug(&self) -> Result<Box<dyn VirtualPad>, PadStatus>;
+    fn plug(&self, rumble: RumbleSink) -> Result<Box<dyn VirtualPad>, PadStatus>;
 }
 
 /// Pour les systèmes sans ViGEmBus : le pilote manque toujours.
 pub struct NoPads;
 
 impl PadBackend for NoPads {
-    fn plug(&self) -> Result<Box<dyn VirtualPad>, PadStatus> {
+    fn plug(&self, _rumble: RumbleSink) -> Result<Box<dyn VirtualPad>, PadStatus> {
         Err(PadStatus::NoDriver)
     }
 }
@@ -67,7 +72,7 @@ pub use vigem::VigemPads;
 
 #[cfg(windows)]
 mod vigem {
-    use super::{PadBackend, PadReport, PadStatus, VirtualPad};
+    use super::{PadBackend, PadReport, PadStatus, RumbleSink, VirtualPad};
     use vigem_client::{Client, Error, TargetId, XButtons, XGamepad, Xbox360Wired};
 
     /// Manettes ViGEmBus.
@@ -83,11 +88,16 @@ mod vigem {
     }
 
     impl PadBackend for VigemPads {
-        fn plug(&self) -> Result<Box<dyn VirtualPad>, PadStatus> {
+        fn plug(&self, rumble: RumbleSink) -> Result<Box<dyn VirtualPad>, PadStatus> {
             let client = Client::connect().map_err(|e| status(&e))?;
             let mut target = Xbox360Wired::new(client, TargetId::XBOX360_WIRED);
             target.plugin().map_err(|e| status(&e))?;
             target.wait_ready().map_err(|e| status(&e))?;
+            // Sans notifications, la manette marche quand même, sans vibrer.
+            // Le fil s'arrête tout seul quand la manette est débranchée.
+            if let Ok(requests) = target.request_notification() {
+                drop(requests.spawn_thread(move |_, n| rumble(n.large_motor, n.small_motor)));
+            }
             Ok(Box::new(Pad(target)))
         }
     }
@@ -122,6 +132,8 @@ pub enum PadCall {
 pub struct FakePads {
     fail: Option<PadStatus>,
     log: Arc<Mutex<Vec<PadCall>>>,
+    /// Gardé après le débranchement, comme une notification tardive du pilote.
+    rumble: Arc<Mutex<Option<RumbleSink>>>,
 }
 
 impl FakePads {
@@ -129,13 +141,21 @@ impl FakePads {
         Self {
             fail: None,
             log: Arc::default(),
+            rumble: Arc::default(),
         }
     }
 
     pub fn no_driver() -> Self {
         Self {
             fail: Some(PadStatus::NoDriver),
-            log: Arc::default(),
+            ..Self::working()
+        }
+    }
+
+    /// Simule un jeu qui fait vibrer la dernière manette branchée.
+    pub fn rumble(&self, large: u8, small: u8) {
+        if let Some(sink) = self.rumble.lock().expect("vibrations").as_ref() {
+            sink(large, small);
         }
     }
 
@@ -149,11 +169,12 @@ impl FakePads {
 }
 
 impl PadBackend for FakePads {
-    fn plug(&self) -> Result<Box<dyn VirtualPad>, PadStatus> {
+    fn plug(&self, rumble: RumbleSink) -> Result<Box<dyn VirtualPad>, PadStatus> {
         if let Some(status) = self.fail {
             self.push(PadCall::PlugFailed);
             return Err(status);
         }
+        *self.rumble.lock().expect("vibrations") = Some(rumble);
         self.push(PadCall::Plugged);
         Ok(Box::new(FakePad(self.clone())))
     }
