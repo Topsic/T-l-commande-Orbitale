@@ -1,6 +1,11 @@
 //! Logique de l'appli PC Télécommande Orbitale, indépendante de Tauri.
 
+pub mod client;
+pub mod net;
+pub mod pairing;
 pub mod protocol;
+pub mod server;
+pub mod tls;
 
 /// Version de la bibliothèque (celle du workspace).
 pub fn version() -> &'static str {
