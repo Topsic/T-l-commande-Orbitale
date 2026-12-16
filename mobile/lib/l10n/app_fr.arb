@@ -1,0 +1,7 @@
+{
+  "@@locale": "fr",
+  "homeTitle": "Télécommande Orbitale",
+  "@homeTitle": { "description": "Nom de l'app, affiché en titre de l'accueil" },
+  "scanButton": "Scanner le QR code",
+  "@scanButton": { "description": "Bouton principal qui ouvre le scanner" }
+}
